@@ -4,6 +4,7 @@
 //! -> either `antimony`, or `layout` (a backend-neutral `scene`) -> `svg`.
 
 pub mod antimony;
+pub mod api;
 pub mod from_antimony;
 pub mod ast;
 pub mod editor;
@@ -16,6 +17,8 @@ pub mod pdf;
 pub mod scene;
 pub mod svg;
 pub mod tikz;
+#[cfg(target_arch = "wasm32")]
+pub mod wasm;
 
 use std::fmt;
 

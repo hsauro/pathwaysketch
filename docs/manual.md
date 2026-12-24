@@ -697,6 +697,10 @@ the left and the figure on the right. The figure is redrawn as you type.
 - The editor runs only on your computer. Stop it with Ctrl+C in the terminal
   where you started it; closing the browser tab does not stop it.
 
+The same editor also works as a web page, with nothing to install. There, Save
+downloads the script, the browser keeps your script between visits, and PDF is not
+offered because a browser cannot run LaTeX (use SVG or the TikZ document).
+
 ## 13. Error messages
 
 Errors give the line and column, and every bad line is reported, not just the first.

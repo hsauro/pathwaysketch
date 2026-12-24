@@ -69,6 +69,23 @@ complete document that compiles on its own).
   random key, so other web pages cannot use it. Stop it with Ctrl+C.
 - `--no-browser` prints the address without opening a browser.
 
+## Web version
+
+The same editor also runs entirely in a web browser, with the drawing engine
+compiled to WebAssembly. Nothing is installed and nothing is sent anywhere: the
+script stays in your browser.
+
+- **Save** downloads the script; **Open Sketch** and **Import Antimony** read files
+  from your computer. The browser keeps your script between visits.
+- Everything else works as in the desktop editor, except PDF, which needs LaTeX:
+  use SVG, or the TikZ document and compile it yourself.
+- Build it with `sh web/build.sh` (or `web\build.ps1` on Windows); it needs the
+  `wasm32-unknown-unknown` Rust target and writes the site to `site/`.
+  `node web/test-wasm.mjs site/pathwaysketch.wasm examples` checks that the web
+  engine draws every example exactly as the desktop program does.
+- `.github/workflows/pages.yml` builds the site and publishes it on GitHub Pages
+  whenever `main` changes.
+
 ## Antimony import
 
 An Antimony model (`.ant`, `.antimony`, or any file with `--antimony`) can be drawn

@@ -111,18 +111,97 @@ style species { fill: #DCEBFA; shape: rounded }
 style cofactors { font: 9 }
 style R5 { route: straight; stroke: firebrick; width: 2 }
 style regulations { route: curved }</pre>
-  Open Sketch loads a script into the editor; Save always writes the file the editor was
-  started with (shown at the top). Ctrl+S saves. Click an error to jump to its line.
+  <span id="helpSave">Open Sketch loads a script into the editor; Save always writes the file the editor was
+  started with (shown at the top).</span> Ctrl+S saves. Click an error to jump to its line.
 </div>
 <script>
+// "server": the local program answers (pathwaysketch edit). "web": the page runs on
+// its own (GitHub Pages) and the drawing engine is WebAssembly in the browser.
+const MODE = "__MODE__";
+const WEB = MODE === "web";
 const TOKEN = "__TOKEN__";
-const FILE = "__FILE__";
+let FILE = WEB ? (localStorage.getItem("pathwaysketch.name") || "pathway.pds") : "__FILE__";
+const STORE = { script: "pathwaysketch.script", name: "pathwaysketch.name" };
 const $ = id => document.getElementById(id);
 const source = $("source"), gutter = $("gutter"), messages = $("messages"), preview = $("preview"), page = $("page");
 // The text as last loaded or saved: only typing after that counts as unsaved.
 let baseline = "", zoom = null, fitWidth = true, natural = null, timer = null, busy = false, again = false, errorLines = new Set();
 
+// The WebAssembly engine, loaded once in web mode (see src/wasm.rs).
+let engine = null;
+async function loadEngine() {
+  const response = fetch("pathwaysketch.wasm");
+  let result;
+  try {
+    result = await WebAssembly.instantiateStreaming(response);
+  } catch (_) {
+    // Some servers send .wasm with the wrong type; this works either way.
+    result = await WebAssembly.instantiate(await (await fetch("pathwaysketch.wasm")).arrayBuffer());
+  }
+  engine = result.instance.exports;
+}
+async function callEngine(fn, ...strings) {
+  if (!engine) await loadEngine();
+  const enc = new TextEncoder();
+  const args = [], held = [];
+  for (const s of strings) {
+    const bytes = enc.encode(s);
+    const p = engine.ps_alloc(bytes.length);
+    new Uint8Array(engine.memory.buffer, p, bytes.length).set(bytes);
+    args.push(p, bytes.length);
+    held.push([p, bytes.length]);
+  }
+  let status;
+  try {
+    status = engine[fn](...args);
+  } catch (e) {
+    // A crash leaves the engine unusable: load a fresh one next time.
+    engine = null;
+    throw new Error("Internal error in the drawing engine (" + e.message + "). Please report the script that caused it.");
+  }
+  const bytes = new Uint8Array(engine.memory.buffer, engine.ps_result_ptr(), engine.ps_result_len()).slice();
+  for (const [p, n] of held) engine.ps_free(p, n);
+  return { ok: status === 0, bytes, text: new TextDecoder().decode(bytes) };
+}
+function download(name, data, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+// The same requests as the local server answers, answered in the browser.
+async function webApi(path, body, binary) {
+  const [route, query] = path.split("?");
+  const param = name => new URLSearchParams(query || "").get(name) || "";
+  const done = r => {
+    if (!r.ok) throw new Error(r.text);
+    return binary ? new Blob([r.bytes]) : r.text;
+  };
+  switch (route) {
+    case "/examples": return done(await callEngine("ps_examples"));
+    case "/source": {
+      const kept = localStorage.getItem(STORE.script);
+      return kept !== null ? kept : done(await callEngine("ps_starter"));
+    }
+    case "/render": return done(await callEngine("ps_render", body));
+    case "/export": return done(await callEngine("ps_export", param("fmt"), body));
+    case "/import": return done(await callEngine("ps_import", param("name"), body));
+    case "/save":
+      localStorage.setItem(STORE.script, body);
+      download(FILE, body, "text/plain");
+      return "saved";
+  }
+  throw new Error("unknown request " + route);
+}
+function showFile() {
+  $("file").textContent = FILE.replace(/^.*[\\/]/, "");
+  $("file").title = FILE;
+  document.title = "PathwaySketch - " + FILE.replace(/^.*[\\/]/, "");
+}
+
 function api(path, body, binary) {
+  if (WEB) return webApi(path, body, binary);
   const sep = path.includes("?") ? "&" : "?";
   return fetch(path + sep + "t=" + TOKEN, body === undefined ? {} : { method: "POST", body })
     .then(async r => {
@@ -208,6 +287,7 @@ async function render() {
 }
 
 function changed() {
+  if (WEB) localStorage.setItem(STORE.script, source.value);
   setDirty();
   drawGutter();
   clearTimeout(timer);
@@ -219,7 +299,7 @@ async function save() {
     await api("/save", source.value);
     baseline = source.value;
     setDirty();
-    say([{ kind: "info", text: "Saved " + FILE }]);
+    say([{ kind: "info", text: (WEB ? "Downloaded " : "Saved ") + FILE }]);
     setTimeout(render, 1500);
   } catch (e) {
     say([{ kind: "error", text: "Not saved: " + (e.message || e) }]);
@@ -249,7 +329,7 @@ source.addEventListener("keydown", e => {
 document.addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(); }
 });
-window.addEventListener("beforeunload", e => { if (source.value !== baseline) { e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("beforeunload", e => { if (!WEB && source.value !== baseline) { e.preventDefault(); e.returnValue = ""; } });
 window.addEventListener("resize", () => { if (zoom !== null && natural) applyZoom(); });
 
 $("save").onclick = save;
@@ -296,7 +376,15 @@ $("open").onchange = async e => {
   const f = e.target.files[0];
   e.target.value = "";
   if (!f) return;
-  replaceText(await f.text(), "Opened " + f.name + ". Save writes it to " + FILE + ".");
+  const text = await f.text();
+  if (WEB) {
+    if (!replaceText(text, "Opened " + f.name + ". Save downloads it.")) return;
+    FILE = f.name;
+    localStorage.setItem(STORE.name, FILE);
+    showFile();
+  } else {
+    replaceText(text, "Opened " + f.name + ". Save writes it to " + FILE + ".");
+  }
 };
 
 $("import").onchange = async e => {
@@ -305,7 +393,14 @@ $("import").onchange = async e => {
   if (!f) return;
   try {
     const script = await api("/import?name=" + encodeURIComponent(f.name), await f.text());
-    replaceText(script, "Imported " + f.name + ". Save writes it to " + FILE + ".");
+    if (WEB) {
+      if (!replaceText(script, "Imported " + f.name + ". Save downloads the script.")) return;
+      FILE = f.name.replace(/\.[^.]*$/, "") + ".pds";
+      localStorage.setItem(STORE.name, FILE);
+      showFile();
+    } else {
+      replaceText(script, "Imported " + f.name + ". Save writes it to " + FILE + ".");
+    }
   } catch (err) {
     say([{ kind: "error", text: "Import failed: " + (err.message || err) }]);
   }
@@ -328,9 +423,13 @@ $("divider").onmousedown = e => {
 
 let examples = [];
 (async () => {
-  $("file").textContent = FILE.replace(/^.*[\\/]/, "");
-  $("file").title = FILE;
-  document.title = "PathwaySketch - " + FILE.replace(/^.*[\\/]/, "");
+  showFile();
+  if (WEB) {
+    // No LaTeX in a browser; the script is kept in the browser between visits.
+    document.querySelector('[data-fmt="pdf"]').style.display = "none";
+    $("save").title = "Download the script (Ctrl+S)";
+    $("helpSave").textContent = "Open Sketch loads a script; Save downloads it. The browser keeps your script between visits.";
+  }
   examples = JSON.parse(await api("/examples"));
   examples.forEach((ex, i) => $("examples").add(new Option(ex.name, i)));
   baseline = await api("/source");
