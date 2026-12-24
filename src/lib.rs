@@ -13,6 +13,7 @@ pub mod model;
 pub mod parser;
 pub mod scene;
 pub mod svg;
+pub mod tikz;
 
 use std::fmt;
 
@@ -53,8 +54,8 @@ pub fn antimony_to_script(src: &str, opts: &from_antimony::Options) -> Result<St
 /// Above this the layout takes minutes, and the figure could not be read anyway.
 pub const MAX_DRAWN_REACTIONS: usize = 500;
 
-/// Returns the SVG text and any layout warnings.
-pub fn to_svg(src: &str) -> Result<(String, Vec<String>), Vec<Diag>> {
+/// Lays out a script: the shapes to draw and any layout warnings.
+pub fn draw(src: &str) -> Result<layout::Output, Vec<Diag>> {
     let model = compile(src)?;
     if model.reactions.len() > MAX_DRAWN_REACTIONS {
         let msg = format!(
@@ -63,6 +64,19 @@ pub fn to_svg(src: &str) -> Result<(String, Vec<String>), Vec<Diag>> {
         );
         return Err(vec![Diag::new(ast::Pos { line: 1, col: 1 }, msg)]);
     }
-    let out = layout::layout(&model)?;
+    layout::layout(&model)
+}
+
+/// Returns the SVG text and any layout warnings.
+pub fn to_svg(src: &str) -> Result<(String, Vec<String>), Vec<Diag>> {
+    let out = draw(src)?;
     Ok((svg::render(&out.scene), out.warnings))
+}
+
+/// Returns TikZ and any layout warnings: a standalone document, or only the
+/// `tikzpicture` for `\input` in another document.
+pub fn to_tikz(src: &str, standalone: bool) -> Result<(String, Vec<String>), Vec<Diag>> {
+    let out = draw(src)?;
+    let text = if standalone { tikz::document(&out.scene) } else { tikz::picture(&out.scene) };
+    Ok((text, out.warnings))
 }

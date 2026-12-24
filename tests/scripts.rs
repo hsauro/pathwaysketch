@@ -358,3 +358,20 @@ end
         assert!(antimony_to_script("model m\n x = 1;\nend", &Options::default()).is_err());
     }
 }
+
+#[test]
+fn tikz_output() {
+    let src = wrap("R_1: A_x => B [ATP => ADP]\nM -o R_1\nA_x is \"50% & #1\"\nstyle A_x { fill: firebrick; shape: ellipse }\nstyle B { fill: #DCEBFA; stroke: none }");
+    let (pic, _) = pathwaysketch::to_tikz(&src, false).unwrap();
+    assert!(pic.contains("\\begin{tikzpicture}[x=0.75pt, y=-0.75pt"), "{pic}");
+    assert!(pic.ends_with("\\end{tikzpicture}\n") && !pic.contains("documentclass"));
+    assert!(pic.contains("\\definecolor{pskfirebrick}{rgb}{.698,.132,.132}"), "{pic}");
+    assert!(pic.contains("\\definecolor{pskdcebfa}{HTML}{DCEBFA}"), "{pic}");
+    assert!(pic.contains("{50\\% \\& \\#1}") && pic.contains("{R\\_1}"), "{pic}");
+    assert!(pic.contains("ellipse[x radius=") && pic.contains(".. controls ") && pic.contains("circle[radius="));
+    // B has a fill but no outline.
+    let b = pic.lines().find(|l| l.contains("fill=pskdcebfa")).unwrap();
+    assert!(!b.contains("draw="), "{b}");
+    let (doc, _) = pathwaysketch::to_tikz(&src, true).unwrap();
+    assert!(doc.starts_with("\\documentclass[tikz, border=4pt]{standalone}") && doc.contains(&pic));
+}

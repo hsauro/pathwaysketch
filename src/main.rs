@@ -7,6 +7,8 @@ INPUT is a script (.pds) or an Antimony model (.ant, .antimony, or any file
 with --antimony). Writes INPUT.svg unless -o is given. The output extension
 picks the format:
   .svg   figure
+  .tikz  TikZ picture, for \\input in a LaTeX document that loads tikz
+  .tex   LaTeX document with the TikZ picture; compiles alone with pdflatex
   .ant   Antimony model
   .pds   script (from Antimony input), to edit and draw later
 An existing output file is replaced.
@@ -70,16 +72,20 @@ fn run() -> Result<(), String> {
         errs.iter().map(|e| format!("{}:{e}", input.display())).collect::<Vec<_>>().join("\n")
     };
     let text = match output.extension().and_then(|e| e.to_str()) {
-        Some("svg") => {
-            let (svg, warnings) = pathwaysketch::to_svg(&src).map_err(diags)?;
+        Some(kind @ ("svg" | "tikz" | "tex")) => {
+            let (text, warnings) = match kind {
+                "svg" => pathwaysketch::to_svg(&src),
+                k => pathwaysketch::to_tikz(&src, k == "tex"),
+            }
+            .map_err(diags)?;
             for w in warnings {
                 eprintln!("{}: warning: {w}", input.display());
             }
-            svg
+            text
         }
         Some("ant") => pathwaysketch::to_antimony(&src).map_err(diags)?,
         Some("pds") => src,
-        _ => return Err(format!("{}: the output must end in .svg, .ant or .pds", output.display())),
+        _ => return Err(format!("{}: the output must end in .svg, .tikz, .tex, .ant or .pds", output.display())),
     };
     std::fs::write(&output, text).map_err(|e| format!("{}: {e}", output.display()))?;
     println!("wrote {}", output.display());

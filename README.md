@@ -20,7 +20,14 @@ cargo build --release
 target\release\pathwaysketch examples\upper_glycolysis.pds              (writes the .svg)
 target\release\pathwaysketch examples\upper_glycolysis.pds -o glyc.svg
 target\release\pathwaysketch examples\upper_glycolysis.pds -o glyc.ant  (Antimony)
+target\release\pathwaysketch examples\upper_glycolysis.pds -o glyc.tikz (TikZ picture)
+target\release\pathwaysketch examples\upper_glycolysis.pds -o glyc.tex  (LaTeX document)
 ```
+
+The output extension picks the format. A `.tikz` file is a `tikzpicture` to
+`\input` in a document that loads `tikz`; its text uses the document's sans-serif
+font. A `.tex` file is a complete document that compiles with `pdflatex`, using
+Helvetica to match the layout's text widths.
 
 An existing output file is replaced. Errors are reported as `file:line:column`.
 
@@ -152,7 +159,8 @@ style regulations { route: curved }     // all regulation lines
 - Species only have one compartment; write transport with two species.
 - A compartment is outlined as one box around its species. If another species
   falls inside that box, the outline is left out with a warning.
-- Output is SVG only. Text widths are estimated for Helvetica/Arial.
+- Text widths are estimated for Helvetica/Arial. In a `.tikz` picture with another
+  font, labels can be slightly wider or narrower than their boxes.
 - Drawing is limited to 500 reactions; the layout gets slow well before that
   (about 30 seconds for 300).
 - The layout suits metabolic pathways. Signaling networks built from binding steps
