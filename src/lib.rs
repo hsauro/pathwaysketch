@@ -1,4 +1,4 @@
-//! Pathway Drawing Script: text in, pathway figure (SVG) or Antimony out.
+//! PathwaySketch: text in, pathway figure (SVG) or Antimony out.
 //!
 //! Pipeline: source -> `parser` (statements) -> `model` (checked pathway)
 //! -> either `antimony`, or `layout` (a backend-neutral `scene`) -> `svg`.

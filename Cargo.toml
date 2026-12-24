@@ -1,14 +1,15 @@
 [package]
-name = "pathway-drawing-script"
+name = "pathwaysketch"
 version = "0.1.0"
 edition = "2021"
 description = "A small text language for drawing biochemical pathways"
+repository = "https://github.com/hsauro/pathwaysketch"
 
 [lib]
-name = "pathway_drawing_script"
+name = "pathwaysketch"
 
 [[bin]]
-name = "pds"
+name = "pathwaysketch"
 path = "src/main.rs"
 
 [dependencies]

@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-const USAGE: &str = "usage: pds INPUT.pds [-o OUTPUT]
+const USAGE: &str = "usage: pathwaysketch INPUT.pds [-o OUTPUT]
 
 Writes INPUT.svg unless -o is given. The output extension picks the format:
   .svg   figure
@@ -34,18 +34,18 @@ fn run() -> Result<(), String> {
         return Err("the output would replace the input file".into());
     }
     let src = std::fs::read_to_string(&input).map_err(|e| format!("{}: {e}", input.display()))?;
-    let diags = |errs: Vec<pathway_drawing_script::Diag>| {
+    let diags = |errs: Vec<pathwaysketch::Diag>| {
         errs.iter().map(|e| format!("{}:{e}", input.display())).collect::<Vec<_>>().join("\n")
     };
     let text = match output.extension().and_then(|e| e.to_str()) {
         Some("svg") => {
-            let (svg, warnings) = pathway_drawing_script::to_svg(&src).map_err(diags)?;
+            let (svg, warnings) = pathwaysketch::to_svg(&src).map_err(diags)?;
             for w in warnings {
                 eprintln!("{}: warning: {w}", input.display());
             }
             svg
         }
-        Some("ant") => pathway_drawing_script::to_antimony(&src).map_err(diags)?,
+        Some("ant") => pathwaysketch::to_antimony(&src).map_err(diags)?,
         _ => return Err(format!("{}: the output must end in .svg or .ant", output.display())),
     };
     std::fs::write(&output, text).map_err(|e| format!("{}: {e}", output.display()))?;

@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "pathway-drawing-script"
+name = "pathwaysketch"
 version = "0.1.0"

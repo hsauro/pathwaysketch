@@ -1,4 +1,6 @@
-# Pathway Drawing Script
+# PathwaySketch
+
+<img src="examples/upper_glycolysis.svg" alt="Upper glycolysis drawn by PathwaySketch" align="right" width="230">
 
 A small text language for drawing biochemical pathways. One script gives a figure
 (SVG) and a plain Antimony model.
@@ -15,9 +17,9 @@ end
 
 ```
 cargo build --release
-target\release\pds examples\upper_glycolysis.pds                  writes examples\upper_glycolysis.svg
-target\release\pds examples\upper_glycolysis.pds -o glyc.svg
-target\release\pds examples\upper_glycolysis.pds -o glyc.ant      Antimony
+target\release\pathwaysketch examples\upper_glycolysis.pds              (writes the .svg)
+target\release\pathwaysketch examples\upper_glycolysis.pds -o glyc.svg
+target\release\pathwaysketch examples\upper_glycolysis.pds -o glyc.ant  (Antimony)
 ```
 
 An existing output file is replaced. Errors are reported as `file:line:column`.

@@ -1,4 +1,4 @@
-use pathway_drawing_script::{to_antimony, to_svg};
+use pathwaysketch::{to_antimony, to_svg};
 
 const UPPER: &str = include_str!("../examples/upper_glycolysis.pds");
 const TCA: &str = include_str!("../examples/glycolysis_tca.pds");
