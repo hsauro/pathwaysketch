@@ -3,7 +3,10 @@
 <img src="examples/upper_glycolysis.svg" alt="Upper glycolysis drawn by PathwaySketch" align="right" width="230">
 
 A small text language for drawing biochemical pathways. One script gives a figure
-(SVG) and a plain Antimony model.
+(SVG, PDF or TikZ) and a plain Antimony model.
+
+**New here? Read the [manual](docs/manual.md)**: every statement explained with a
+small example and the figure it draws. This README is the short reference.
 
 ```
 pathway Example

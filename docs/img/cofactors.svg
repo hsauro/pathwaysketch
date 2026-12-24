@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="330.5" height="456.4" viewBox="-20 -20 330.5 456.4" font-family="Helvetica, Arial, sans-serif">
+  <path d="M33.84 31.6 L33.84 90.6" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M33.84 90.6 L33.84 143.44" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="33.84,149.6 37.54,140.8 30.15,140.8" fill="#333333"/>
+  <path d="M33.84 191.36 L33.84 226.2" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="33.84,185.2 30.15,194 37.54,194" fill="#333333"/>
+  <path d="M33.84 226.2 L33.84 261.04" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="33.84,267.2 37.54,258.4 30.15,258.4" fill="#333333"/>
+  <path d="M33.84 302.8 L33.84 343.8" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M33.84 343.8 L33.84 378.64" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="33.84,384.8 37.54,376 30.15,376" fill="#333333"/>
+  <path d="M223.33 31.6 L223.33 90.6" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M223.33 90.6 L223.33 143.44" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="223.33,149.6 227.03,140.8 219.64,140.8" fill="#333333"/>
+  <path d="M65.84 66.59 C48.3 66.93 33.84 69.94 33.84 90.6" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M33.84 90.6 C33.84 108.83 45.02 113.34 59.69 114.38" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="65.84,114.63 57.13,110.73 56.96,118.12" fill="#333333"/>
+  <path d="M65.84 319.79 C48.3 320.13 33.84 323.14 33.84 343.8" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M33.84 343.8 C33.84 362.03 45.02 366.54 59.69 367.58" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="65.84,367.83 57.13,363.93 56.96,371.32" fill="#333333"/>
+  <path d="M255.33 66.56 C237.73 66.87 223.33 69.87 223.33 90.6" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M255.33 47.47 C237.79 52.55 223.33 66.99 223.33 90.6" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M223.33 90.6 C223.33 109.19 234.35 113.73 249.18 114.65" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="255.33,114.85 246.58,111.03 246.48,118.42" fill="#333333"/>
+  <path d="M223.33 90.6 C223.33 111.39 234.69 125.07 249.54 131.51" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="255.33,133.61 248.04,127.46 245.83,134.51" fill="#333333"/>
+  <rect x="0" y="0" width="67.68" height="27.6" rx="6" fill="white" stroke="#333333" stroke-width="1.2"/>
+  <text x="33.84" y="18.35" font-size="13" text-anchor="middle" fill="#111111">Glucose</text>
+  <rect x="10.84" y="153.6" width="46.01" height="27.6" rx="6" fill="white" stroke="#333333" stroke-width="1.2"/>
+  <text x="33.84" y="171.95" font-size="13" text-anchor="middle" fill="#111111">G6P</text>
+  <rect x="11.92" y="271.2" width="43.84" height="27.6" rx="6" fill="white" stroke="#333333" stroke-width="1.2"/>
+  <text x="33.84" y="289.55" font-size="13" text-anchor="middle" fill="#111111">F6P</text>
+  <rect x="3.97" y="388.8" width="59.74" height="27.6" rx="6" fill="white" stroke="#333333" stroke-width="1.2"/>
+  <text x="33.84" y="407.15" font-size="13" text-anchor="middle" fill="#111111">F16BP</text>
+  <rect x="187.68" y="0" width="71.3" height="27.6" rx="6" fill="white" stroke="#333333" stroke-width="1.2"/>
+  <text x="223.33" y="18.35" font-size="13" text-anchor="middle" fill="#111111">Pyruvate</text>
+  <rect x="193.1" y="153.6" width="60.46" height="27.6" rx="6" fill="white" stroke="#333333" stroke-width="1.2"/>
+  <text x="223.33" y="171.95" font-size="13" text-anchor="middle" fill="#111111">AcCoA</text>
+  <text x="80.54" y="70.45" font-size="11" text-anchor="middle" fill="#111111">ATP</text>
+  <text x="81.15" y="118.45" font-size="11" text-anchor="middle" fill="#111111">ADP</text>
+  <text x="80.54" y="323.65" font-size="11" text-anchor="middle" fill="#111111">ATP</text>
+  <text x="81.15" y="371.65" font-size="11" text-anchor="middle" fill="#111111">ADP</text>
+  <text x="270.94" y="70.45" font-size="11" text-anchor="middle" fill="#111111">NAD</text>
+  <text x="270.03" y="49.25" font-size="11" text-anchor="middle" fill="#111111">CoA</text>
+  <text x="274.91" y="118.45" font-size="11" text-anchor="middle" fill="#111111">NADH</text>
+  <text x="270.64" y="139.65" font-size="11" text-anchor="middle" fill="#111111">CO2</text>
+  <text x="20.2" y="94.45" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">HK</text>
+  <text x="49.32" y="230.05" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">PGI</text>
+  <text x="17.14" y="347.65" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">PFK</text>
+  <text x="205.72" y="94.45" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">PDH</text>
+</svg>
