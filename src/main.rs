@@ -28,6 +28,22 @@ Options for Antimony input:
                       'none' for no cofactors
   --ids               label species with their ids, not their display names";
 
+/// Reads a text file. A file that is not UTF-8 (often a Windows encoding, with
+/// accents in notes or comments) is read anyway, with a warning.
+fn read_text(path: &Path) -> Result<String, String> {
+    let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    match String::from_utf8(bytes) {
+        Ok(text) => Ok(text),
+        Err(e) => {
+            eprintln!(
+                "{}: warning: the file is not UTF-8; characters that could not be read were replaced",
+                path.display()
+            );
+            Ok(String::from_utf8_lossy(e.as_bytes()).into_owned())
+        }
+    }
+}
+
 fn same_file(a: &Path, b: &Path) -> bool {
     matches!((a.canonicalize(), b.canonicalize()), (Ok(x), Ok(y)) if x == y)
 }
@@ -54,7 +70,7 @@ fn edit(args: Vec<std::ffi::OsString>) -> Result<(), String> {
                 script.display()
             ));
         }
-        let src = std::fs::read_to_string(&file).map_err(|e| format!("{}: {e}", file.display()))?;
+        let src = read_text(&file)?;
         let opts = pathwaysketch::from_antimony::Options {
             name: file.file_stem().and_then(|s| s.to_str()).unwrap_or("Imported").to_string(),
             source: file.file_name().and_then(|s| s.to_str()).unwrap_or("").to_string(),
@@ -111,7 +127,7 @@ fn run() -> Result<(), String> {
     if same_file(&input, &output) {
         return Err("the output would replace the input file".into());
     }
-    let mut src = std::fs::read_to_string(&input).map_err(|e| format!("{}: {e}", input.display()))?;
+    let mut src = read_text(&input)?;
     let ext = |p: &Path| p.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase();
     let from_antimony = force_antimony || ["ant", "antimony"].contains(&ext(&input).as_str());
     if from_antimony {

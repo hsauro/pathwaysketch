@@ -415,6 +415,50 @@ end
 A species that joins the cycle from outside (here `S`) comes in from above. The
 cofactors of cycle reactions go on the outside of the circle.
 
+### Signaling: modification cycles and cascades
+
+Protein signaling networks are drawn the way textbooks draw them, without any
+layout statements:
+
+- Two reactions that undo each other, such as a phosphorylation `X => Xp` and its
+  dephosphorylation `Xp => X`, are drawn as two arcs, one on each side, with each
+  enzyme coming in from the outside.
+- A chain of forms that only turn into each other, such as X, Xp and Xpp, becomes a
+  row, in the order the reactions are written.
+- When a species activates (`-o`) a reaction in a separate part of the network, as
+  an active kinase does, that part goes below. Inhibition (`-|`) does not move
+  anything, because it is usually feedback.
+
+<!-- figure: mapk -->
+```
+pathway MAPK
+  P1: MKKK => MKKKp
+  D1: MKKKp => MKKK
+  P2: MKK => MKKp
+  P3: MKKp => MKKpp
+  D2: MKKpp => MKKp
+  D3: MKKp => MKK
+  P4: MK => MKp
+  P5: MKp => MKpp
+  D4: MKpp => MKp
+  D5: MKp => MK
+
+  Ras -o P1
+  MKKKp -o P2
+  MKKKp -o P3
+  MKKpp -o P4
+  MKKpp -o P5
+  MKpp -| P1          // feedback
+  style species { fill: #DCEBFA }
+end
+```
+
+![A MAPK cascade](img/mapk.svg)
+
+A pair of opposite reactions inside a metabolic pathway, such as PFK and FBPase
+between F6P and F16BP, is also drawn as two arcs, but stays in the flow of the
+pathway.
+
 ### Reactions that skip steps
 
 A reaction that jumps over several species, such as a bypass, bends around the
@@ -513,9 +557,13 @@ pathwaysketch edit model.ant                (imports into model.pds and opens th
   suffixes such as `_c`. If all the species on one side of a reaction are
   cofactors, they stay in the main flow. `--cofactors A,B,C` replaces the list, and
   `--cofactors none` turns it off.
-- Anything that cannot be drawn is listed as comments at the end of the script:
-  rules, events, species in no reaction, and species that appear in a rate law
-  without being reactants (these may be regulators: uncomment a line to draw it).
+- A species that appears in a rate law but is not a reactant or product regulates
+  that reaction, as a kinase does. It is drawn as an activator (`-o`) if it
+  multiplies the rate, and as an inhibitor (`-|`) if it only appears in a
+  denominator, as in `1 + (I/Ki)^n`. These lines are marked `// from the rate law`.
+  When the rate law does not make it clear, the line is left as a comment.
+- Anything else that cannot be drawn is listed as comments at the end of the
+  script: rules, events and species in no reaction.
 - Annotations (units, SBO terms, links, notes) and reaction display names are
   left out. `--ids` also uses species ids instead of display names.
 - Exporting an imported script gives back the same reactions, rate laws and
@@ -648,6 +696,6 @@ The formal grammar is in the [README](../README.md#grammar).
 
 - One copy of a repeated cofactor cannot be moved or styled on its own.
 - A species belongs to one compartment; write transport with two species.
-- The layout suits metabolic pathways best. Signaling networks built from binding
-  steps can come out tangled.
+- Signaling networks written as explicit binding steps (enzyme complexes formed
+  and broken) can come out tangled.
 - Drawing is limited to 500 reactions.

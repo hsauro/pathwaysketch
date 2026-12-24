@@ -337,9 +337,16 @@ end
     }
 
     #[test]
-    fn rate_law_species_are_suggested_as_regulators() {
-        let s = script("model m\n J1: A => B; k*A*E/(1 + I);\n J2: E => ;\n J3: I => ;\nend");
-        assert!(s.contains("//   E -o J1\n//   I -o J1\n") || s.contains("  //   E -o J1\n  //   I -o J1\n"), "{s}");
+    fn rate_law_species_become_regulators_with_their_sign() {
+        let s = script(
+            "model m\n species E, I, M;\n J1: A => B; k*A*E/(1 + (I/Ki)^n);\n J2: B => C; V*B*M/(K + M);\nend",
+        );
+        // E multiplies the rate (a kinase); I only divides it (an inhibitor); M does both.
+        assert!(s.contains("  E -o J1    // from the rate law\n"), "{s}");
+        assert!(s.contains("  I -| J1    // from the rate law\n"), "{s}");
+        assert!(s.contains("//   M -o J2    (or -|)"), "{s}");
+        // Regulators in no reaction are drawn as copies, so the script still draws.
+        assert!(pathwaysketch::to_svg(&s).is_ok());
     }
 
     #[test]
@@ -492,4 +499,24 @@ fn compartments_enclose_their_reaction_labels() {
             }
         }
     }
+}
+
+#[test]
+fn signaling_cycles_form_rows_and_cascades_go_down() {
+    let src = std::fs::read_to_string("examples/mapk_cascade.pds").unwrap();
+    let (cascade, warnings) = to_svg(&src).unwrap();
+    assert!(warnings.is_empty(), "{warnings:?}");
+    let at = |t: &str| text_at(&cascade, t, 0);
+    // Each level is a row, in order.
+    for row in [&["MAPKKK", "MAPKKK-P"][..], &["MAPKK", "MAPKK-P", "MAPKK-PP"], &["MAPK", "MAPK-P", "MAPK-PP"]] {
+        let y = at(row[0]).1;
+        assert!(row.iter().all(|t| (at(t).1 - y).abs() < 0.1), "{row:?} is not a row");
+        assert!(row.windows(2).all(|w| at(w[0]).0 < at(w[1]).0), "{row:?} is out of order");
+    }
+    // Each level sits below the one that activates it.
+    assert!(at("MAPKKK").1 < at("MAPKK").1 && at("MAPKK").1 < at("MAPK").1);
+    // Metabolic pathways are left alone: F6P/F16BP with PFK and FBPase stay in the flow.
+    let s = svg("R0: G6P => F6P\nPFK: F6P => F16BP\nFBP: F16BP => F6P\nALD: F16BP => GAP");
+    let xs: Vec<f64> = ["G6P", "F6P", "F16BP", "GAP"].iter().map(|t| text_at(&s, t, 0).0).collect();
+    assert!(xs.iter().all(|x| (x - xs[0]).abs() < 0.1), "{xs:?}");
 }

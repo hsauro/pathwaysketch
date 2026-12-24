@@ -447,6 +447,10 @@ impl Antimony {
         // Annotations are dropped; anything else is kept as a comment.
         let annotation = match (toks.first().map(|t| &t.0), toks.get(1).map(|t| &t.0), toks.get(2).map(|t| &t.0)) {
             (Some(T::Id(w)), ..) if w == "unit" || w == "import" => true,
+            (Some(T::Str(_)), ..) => true,
+            // Credits and links such as `model creator1.givenName "Ann"`: a string, no assignment.
+            _ if toks.iter().any(|t| matches!(t.0, T::Str(_)))
+                && !toks.iter().any(|t| matches!(t.0, T::Sym("=") | T::Sym(":="))) => true,
             (Some(T::Id(_)), Some(T::Sym(".")), Some(T::Id(w))) if w == "sboTerm" || w == "notes" => true,
             (Some(T::Id(_)), Some(T::Id(_)), Some(T::Str(_))) => true,
             (Some(T::Id(_)), Some(T::Id(w)), _) if w == "has" => true,
@@ -527,8 +531,52 @@ fn split<'a>(side: &'a [Term], is_cof: &dyn Fn(&str) -> bool) -> (Vec<&'a Term>,
     if main.is_empty() { (side.iter().collect(), vec![]) } else { (main, cof) }
 }
 
-fn identifiers(expr: &str) -> BTreeSet<String> {
-    tokens(expr).into_iter().filter_map(|t| if let T::Id(x) = t.0 { Some(x) } else { None }).collect()
+/// Each name in a rate law, in order of first use, with how it acts on the rate:
+/// Some(true) if it never appears under a division (an activator, as a kinase
+/// does), Some(false) if it only appears in a denominator (an inhibitor, as in
+/// 1 + (I/Ki)^n), None if both.
+fn polarity(expr: &str) -> Vec<(String, Option<bool>)> {
+    let mut inverted = vec![false]; // per bracket depth
+    let mut divide = false;
+    let mut seen: Vec<(String, bool, bool)> = Vec::new(); // name, upright, inverted
+    for (t, ..) in tokens(expr) {
+        let here = *inverted.last().unwrap_or(&false);
+        match t {
+            T::Sym("(") => {
+                inverted.push(here != divide);
+                divide = false;
+            }
+            T::Sym(")") => {
+                if inverted.len() > 1 {
+                    inverted.pop();
+                }
+                divide = false;
+            }
+            T::Other('/') => divide = true,
+            T::Id(x) => {
+                let flip = here != divide;
+                divide = false;
+                match seen.iter_mut().find(|s| s.0 == x) {
+                    Some(s) => {
+                        s.1 |= !flip;
+                        s.2 |= flip;
+                    }
+                    None => seen.push((x, !flip, flip)),
+                }
+            }
+            _ => divide = false,
+        }
+    }
+    seen.into_iter()
+        .map(|(x, up, down)| {
+            let sign = match (up, down) {
+                (true, false) => Some(true),
+                (false, true) => Some(false),
+                _ => None,
+            };
+            (x, sign)
+        })
+        .collect()
 }
 
 fn valid_id(s: &str) -> String {
@@ -565,11 +613,32 @@ pub fn translate(src: &str, opts: &Options) -> Result<String, Vec<Diag>> {
             regulation.push(line);
         }
     }
+    // A species in a rate law that takes no part in the reaction regulates it.
+    // Where it appears says how; if that is unclear it is left as a comment.
+    let mut inferred: Vec<String> = Vec::new();
+    let mut unclear: Vec<String> = Vec::new();
+    for r in &a.reactions {
+        let Some(rate) = &r.rate else { continue };
+        let parts: HashSet<&str> = r.left.iter().chain(&r.right).map(|t| t.sp.as_str()).collect();
+        let given = |x: &str| {
+            a.interactions.iter().any(|(s, _, target)| s == x && *target == r.name)
+        };
+        for (x, sign) in polarity(rate) {
+            if !a.species.contains(&x) || parts.contains(x.as_str()) || given(&x) {
+                continue;
+            }
+            match sign {
+                Some(true) => inferred.push(format!("{x} -o {}", r.name)),
+                Some(false) => inferred.push(format!("{x} -| {}", r.name)),
+                None => unclear.push(format!("{x} -o {}    (or -|)", r.name)),
+            }
+        }
+    }
     let used: BTreeSet<&str> = a
         .reactions
         .iter()
         .flat_map(|r| r.left.iter().chain(&r.right).map(|t| t.sp.as_str()))
-        .chain(regulation.iter().map(|l| l.split(' ').next().unwrap()))
+        .chain(regulation.iter().chain(&inferred).map(|l| l.split(' ').next().unwrap()))
         .collect();
     let unused: Vec<&String> = a.species.iter().filter(|s| !used.contains(s.as_str())).collect();
 
@@ -590,7 +659,6 @@ pub fn translate(src: &str, opts: &Options) -> Result<String, Vec<Diag>> {
         format!("{n}{}{}", if fixed { "$" } else { "" }, t.sp)
     };
     let join = |v: &[&Term]| v.iter().map(|t| term(t)).collect::<Vec<_>>().join(" + ");
-    let mut rate_only: Vec<String> = Vec::new();
     for r in &a.reactions {
         let ((lm, lc), (rm, rc)) = (split(&r.left, &is_cof), split(&r.right, &is_cof));
         lc.iter().chain(&rc).for_each(|t| {
@@ -604,24 +672,17 @@ pub fn translate(src: &str, opts: &Options) -> Result<String, Vec<Diag>> {
         }
         if let Some(rate) = &r.rate {
             let _ = write!(line, "; {rate}");
-            let parts: HashSet<&str> = r.left.iter().chain(&r.right).map(|t| t.sp.as_str()).collect();
-            let regulated: HashSet<&str> = regulation
-                .iter()
-                .filter(|l| l.ends_with(&format!(" {}", r.name)))
-                .map(|l| l.split(' ').next().unwrap())
-                .collect();
-            for x in identifiers(rate) {
-                if used.contains(x.as_str()) && !parts.contains(x.as_str()) && !regulated.contains(x.as_str()) {
-                    rate_only.push(format!("{x} -o {}", r.name));
-                }
-            }
         }
         let _ = writeln!(o, "  {line}");
     }
-    if !regulation.is_empty() {
+    if !regulation.is_empty() || !inferred.is_empty() {
         o.push('\n');
         regulation.iter().for_each(|l| {
             let _ = writeln!(o, "  {l}");
+        });
+        let width = inferred.iter().map(|l| l.len()).max().unwrap_or(0);
+        inferred.iter().for_each(|l| {
+            let _ = writeln!(o, "  {l:width$}    // from the rate law");
         });
     }
     let members = |c: &str| -> Vec<&str> {
@@ -674,8 +735,7 @@ pub fn translate(src: &str, opts: &Options) -> Result<String, Vec<Diag>> {
             }
         }
     };
-    rate_only.dedup();
-    note("These species appear in a rate law but not in the reaction. Uncomment to draw (-o or -|):", &rate_only);
+    note("These species appear in a rate law in a way that does not say whether they activate or inhibit. Uncomment to draw:", &unclear);
     note("Interactions not drawn (unknown kind, or not species -> reaction):", &not_drawn);
     note("Species in no reaction, so not drawn:", &unused.iter().map(|s| s.to_string()).collect::<Vec<_>>());
     note("Not translated (kept here so nothing is lost silently):", &a.kept);

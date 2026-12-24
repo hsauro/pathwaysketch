@@ -1,0 +1,34 @@
+// A MAPK cascade: three levels of phosphorylation-dephosphorylation cycles.
+// Each active kinase activates the phosphorylations one level down, and
+// MAPK-PP inhibits the activation of MAPKKK (negative feedback).
+pathway MAPKCascade
+  P1: MKKK => MKKKp
+  D1: MKKKp => MKKK
+
+  P2: MKK => MKKp
+  P3: MKKp => MKKpp
+  D2: MKKpp => MKKp
+  D3: MKKp => MKK
+
+  P4: MK => MKp
+  P5: MKp => MKpp
+  D4: MKpp => MKp
+  D5: MKp => MK
+
+  Ras -o P1
+  MKKKp -o P2
+  MKKKp -o P3
+  MKKpp -o P4
+  MKKpp -o P5
+  MKpp -| P1
+
+  MKKK is "MAPKKK"
+  MKKKp is "MAPKKK-P"
+  MKK is "MAPKK"
+  MKKp is "MAPKK-P"
+  MKKpp is "MAPKK-PP"
+  MK is "MAPK"
+  MKp is "MAPK-P"
+  MKpp is "MAPK-PP"
+  style species { fill: #DCEBFA }
+end

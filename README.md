@@ -84,9 +84,12 @@ pathwaysketch examples\glycolysis_model.ant                           (figure)
   put in `[...]`, matched without case and ignoring suffixes such as `_c`. A side
   whose species are all cofactors keeps them in the main flow. `--cofactors A,B,C`
   replaces the list; `--cofactors none` turns it off.
-- **Comments in the script:** species that appear in a rate law but not in the
-  reaction (possible regulators), interactions that cannot be drawn (`-(`), species
-  in no reaction, and statements with no counterpart such as rules and events.
+- **Regulators from rate laws:** a species in a rate law that is not a reactant or
+  product is drawn as an activator if it multiplies the rate, or an inhibitor if it
+  only divides it; these lines are marked `// from the rate law`.
+- **Comments in the script:** rate-law species whose effect is unclear,
+  interactions that cannot be drawn (`-(`), species in no reaction, and statements
+  with no counterpart such as rules and events.
 - **Left out:** annotations (units, SBO terms, links, notes) and reaction display
   names, which are often long. `--ids` also leaves out species display names.
 - In a model with several modules, the one marked `*` is read, or else the last one.
@@ -187,6 +190,9 @@ style regulations { route: curved }     // all regulation lines
 - A species in a main reaction can only be placed next to another such species.
   Copies can also be placed next to a reaction, if there is just one copy.
 - A species can be positioned by only one statement.
+- Two reactions that undo each other (X => Xp, Xp => X) are drawn as two arcs. A
+  chain of such forms becomes a row, and a part of the network that another part
+  activates (`-o`) goes below it, as in a kinase cascade.
 - A reversible reaction is drawn with two arrowheads, but its cofactor arc shows
   only the written direction. `arrow` changes both.
 
@@ -198,10 +204,9 @@ style regulations { route: curved }     // all regulation lines
   falls inside that box, the outline is left out with a warning.
 - Text widths are estimated for Helvetica/Arial. In a `.tikz` picture with another
   font, labels can be slightly wider or narrower than their boxes.
-- Drawing is limited to 500 reactions; the layout gets slow well before that
-  (about 30 seconds for 300).
-- The layout suits metabolic pathways. Signaling networks built from binding steps
-  (enzyme complexes formed and broken) come out tangled.
+- Drawing is limited to 500 reactions (300 take about a second to lay out).
+- Signaling networks written as explicit binding steps (enzyme complexes formed and
+  broken, as in many mass-action models) still come out tangled.
 
 ## Code
 

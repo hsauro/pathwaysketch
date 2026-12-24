@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="648.64" height="659.9" viewBox="-20 -111.8 648.64 659.9" font-family="Helvetica, Arial, sans-serif">
+  <path d="M62.77 -4 C79.92 -14.12 98.4 -20.2 127.43 -20.2" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M127.43 -20.2 C153.47 -20.2 171.01 -15.31 186.72 -7.01" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="192.1,-4 186.35,-11.62 182.63,-5.23" fill="#333333"/>
+  <path d="M192.1 31.6 C174.95 41.72 156.47 47.8 127.43 47.8" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M127.43 47.8 C101.4 47.8 83.86 42.91 68.14 34.61" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="62.77,31.6 68.52,39.22 72.23,32.83" fill="#333333"/>
+  <path d="M67.44 248.6 C83.71 238.48 101.24 232.4 129.06 232.4" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M129.06 232.4 C153.89 232.4 170.52 237.24 185.37 245.47" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="190.68,248.6 185.11,240.85 181.25,247.15" fill="#333333"/>
+  <path d="M241.07 248.6 C258.44 238.48 277.15 232.4 306.49 232.4" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M306.49 232.4 C332.83 232.4 350.6 237.3 366.53 245.62" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="371.92,248.6 366.13,241.01 362.45,247.42" fill="#333333"/>
+  <path d="M371.92 284.2 C354.54 294.32 335.83 300.4 306.49 300.4" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M306.49 300.4 C280.16 300.4 262.38 295.5 246.46 287.18" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="241.07,284.2 246.86,291.79 250.54,285.38" fill="#333333"/>
+  <path d="M190.68 284.2 C174.41 294.32 156.88 300.4 129.06 300.4" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M129.06 300.4 C104.23 300.4 87.6 295.56 72.75 287.33" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="67.44,284.2 73.01,291.95 76.87,285.65" fill="#333333"/>
+  <path d="M254.96 458.2 C270.34 448.08 286.92 442 313.54 442" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M313.54 442 C337.16 442 352.88 446.79 366.88 454.95" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="372.11,458.2 366.74,450.31 362.72,456.51" fill="#333333"/>
+  <path d="M419.92 458.2 C436.41 448.08 454.17 442 482.3 442" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M482.3 442 C507.42 442 524.28 446.85 539.35 455.1" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="544.68,458.2 539.06,450.48 535.23,456.81" fill="#333333"/>
+  <path d="M544.68 493.8 C528.18 503.92 510.42 510 482.3 510" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M482.3 510 C457.17 510 440.31 505.15 425.24 496.9" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="419.92,493.8 425.53,501.52 429.36,495.19" fill="#333333"/>
+  <path d="M372.11 493.8 C356.73 503.92 340.15 510 313.54 510" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M313.54 510 C289.91 510 274.19 505.21 260.19 497.05" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="254.96,493.8 260.33,501.69 264.35,495.49" fill="#333333"/>
+  <path d="M127.43 -62.2 L127.43 -36" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="127.43" cy="-32.1" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <path d="M172.18 13.8 L125.06 13.8 C120.66 13.8 117.06 17.4 117.06 21.8 L117.06 216.6" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="117.06" cy="220.5" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <path d="M263.37 13.8 L298.49 13.8 C302.89 13.8 306.49 17.4 306.49 21.8 L306.49 216.6" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="306.49" cy="220.5" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <path d="M352.32 266.4 L321.54 266.4 C317.14 266.4 313.54 270 313.54 274.4 L313.54 426.2" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="313.54" cy="430.1" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <path d="M443.51 266.4 L474.3 266.4 C478.7 266.4 482.3 270 482.3 274.4 L482.3 426.2" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="482.3" cy="430.1" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <path d="M569.38 460.2 L569.38 -44.2 C569.38 -48.6 565.78 -52.2 561.38 -52.2 L147.43 -52.2 C143.03 -52.2 139.43 -48.6 139.43 -44.2 L139.43 -28.2" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M145.83 -28.2 L133.03 -28.2" fill="none" stroke="#333333" stroke-width="2.1"/>
+  <rect x="0" y="0" width="74.18" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="37.09" y="18.35" font-size="13" text-anchor="middle" fill="#111111">MAPKKK</text>
+  <rect x="174.18" y="0" width="87.18" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="217.78" y="18.35" font-size="13" text-anchor="middle" fill="#111111">MAPKKK-P</text>
+  <rect x="10.3" y="252.6" width="65.51" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="43.05" y="270.95" font-size="13" text-anchor="middle" fill="#111111">MAPKK</text>
+  <rect x="175.81" y="252.6" width="78.51" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="215.07" y="270.95" font-size="13" text-anchor="middle" fill="#111111">MAPKK-P</text>
+  <rect x="354.32" y="252.6" width="87.18" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="397.92" y="270.95" font-size="13" text-anchor="middle" fill="#111111">MAPKK-PP</text>
+  <rect x="203.44" y="462.2" width="56.84" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="231.86" y="480.55" font-size="13" text-anchor="middle" fill="#111111">MAPK</text>
+  <rect x="360.29" y="462.2" width="69.84" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="395.21" y="480.55" font-size="13" text-anchor="middle" fill="#111111">MAPK-P</text>
+  <rect x="530.13" y="462.2" width="78.51" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="569.38" y="480.55" font-size="13" text-anchor="middle" fill="#111111">MAPK-PP</text>
+  <rect x="105.88" y="-91.8" width="43.11" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="127.43" y="-73.45" font-size="13" text-anchor="middle" fill="#111111">Ras</text>
+  <text x="113.43" y="-27.85" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P1</text>
+  <text x="127.43" y="63.15" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">D1</text>
+  <text x="129.06" y="224.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P2</text>
+  <text x="292.49" y="224.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P3</text>
+  <text x="292.49" y="315.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">D2</text>
+  <text x="129.06" y="315.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">D3</text>
+  <text x="299.54" y="434.35" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P4</text>
+  <text x="468.3" y="434.35" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P5</text>
+  <text x="482.3" y="525.35" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">D4</text>
+  <text x="313.54" y="525.35" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">D5</text>
+</svg>

@@ -12,10 +12,13 @@ use crate::geom::{p, Cubic, Rect, P};
 use crate::model::{self, How, Item, Model, Part, Style};
 use crate::scene::{text_width, Scene, Shape};
 use crate::Diag;
+use std::collections::HashMap;
 use std::f64::consts::PI;
 
 const RANK_GAP: f64 = 90.0; // between box edges, along the flow
 const CROSS_GAP: f64 = 45.0; // between box edges, across the flow
+const BOW: f64 = 34.0; // how far each arc of a pair of opposite reactions bulges
+const CHAIN_GAP: f64 = 100.0; // between box edges in a row of modification forms
 const SIDE_GAP: f64 = 75.0; // extra room for cofactors and regulators
 const PLACE_GAP: f64 = 45.0; // default edge distance for `place`
 const ARROW_GAP: f64 = 4.0; // between an arrow tip and its box
@@ -64,11 +67,27 @@ struct Junction {
 }
 
 /// Everything already on the page, used to score candidate positions.
+/// Points and line pieces are also filed by grid cell, so that a check only
+/// looks at what is nearby; the answers are the same as checking everything.
 #[derive(Default)]
 struct World {
     rects: Vec<(usize, Rect)>,
     points: Vec<P>,
     lines: Vec<(P, P)>,
+    point_cells: HashMap<(i32, i32), Vec<usize>>,
+    line_cells: HashMap<(i32, i32), Vec<usize>>,
+}
+
+const CELL: f64 = 24.0;
+
+fn cell(q: P) -> (i32, i32) {
+    ((q.x / CELL).floor() as i32, (q.y / CELL).floor() as i32)
+}
+
+/// The grid cells that a box from `lo` to `hi` touches.
+fn cells(lo: P, hi: P) -> impl Iterator<Item = (i32, i32)> {
+    let (a, b) = (cell(lo), cell(hi));
+    (a.0..=b.0).flat_map(move |x| (a.1..=b.1).map(move |y| (x, y)))
 }
 
 fn crosses(a: (P, P), b: (P, P)) -> bool {
@@ -76,11 +95,31 @@ fn crosses(a: (P, P), b: (P, P)) -> bool {
     turn(a.0, a.1, b.0) * turn(a.0, a.1, b.1) < 0.0 && turn(b.0, b.1, a.0) * turn(b.0, b.1, a.1) < 0.0
 }
 
+fn span(a: P, b: P, pad: f64) -> (P, P) {
+    (p(a.x.min(b.x) - pad, a.y.min(b.y) - pad), p(a.x.max(b.x) + pad, a.y.max(b.y) + pad))
+}
+
 impl World {
+    /// Indices of the points within the box from `lo` to `hi` (and perhaps a few more).
+    fn points_near(&self, lo: P, hi: P) -> Vec<usize> {
+        let mut v: Vec<usize> = cells(lo, hi).filter_map(|c| self.point_cells.get(&c)).flatten().copied().collect();
+        v.sort_unstable();
+        v.dedup();
+        v
+    }
+    fn lines_near(&self, lo: P, hi: P) -> Vec<usize> {
+        let mut v: Vec<usize> = cells(lo, hi).filter_map(|c| self.line_cells.get(&c)).flatten().copied().collect();
+        v.sort_unstable();
+        v.dedup();
+        v
+    }
     fn rect_cost(&self, r: Rect) -> f64 {
         let g = r.grow(3.0);
         let a: f64 = self.rects.iter().map(|(_, o)| g.overlap(o)).sum();
-        a * 3.0 + self.points.iter().filter(|q| g.contains(**q)).count() as f64 * 2.0
+        let lo = p(g.c.x - g.hw, g.c.y - g.hh);
+        let hi = p(g.c.x + g.hw, g.c.y + g.hh);
+        let inside = self.points_near(lo, hi).into_iter().filter(|i| g.contains(self.points[*i])).count();
+        a * 3.0 + inside as f64 * 2.0
     }
     fn curve_cost(&self, c: &Cubic, skip: &[usize]) -> f64 {
         let mut cost = 0.0;
@@ -91,13 +130,17 @@ impl World {
             let hits = (0..=200).filter(|i| r.contains(c.at(*i as f64 / 200.0))).count();
             cost += hits as f64 * 0.5 + if hits > 0 { 4.0 } else { 0.0 };
         }
-        for q in c.samples() {
-            if self.points.iter().any(|w| (*w - q).len() < 4.0) {
+        let pts: Vec<P> = c.samples().collect();
+        for q in &pts {
+            let near = self.points_near(*q - p(4.0, 4.0), *q + p(4.0, 4.0));
+            if near.into_iter().any(|i| (self.points[i] - *q).len() < 4.0) {
                 cost += 0.5;
             }
         }
-        let pts: Vec<P> = c.samples().collect();
-        let hits = |w: &[P]| self.lines.iter().filter(|l| crosses((w[0], w[1]), **l)).count();
+        let hits = |w: &[P]| {
+            let (lo, hi) = span(w[0], w[1], 0.0);
+            self.lines_near(lo, hi).into_iter().filter(|i| crosses((w[0], w[1]), self.lines[*i])).count()
+        };
         cost + pts.windows(2).map(hits).sum::<usize>() as f64 * 8.0
     }
     /// Cost of a straight segment. It should also keep a visible distance from
@@ -106,19 +149,30 @@ impl World {
         let line = Cubic::line(a, b);
         let u = (b - a).unit_or(p(1.0, 0.0));
         let length = (b - a).len();
-        let close = |q: &&P| {
-            let v = **q - a;
+        let close = |q: P| {
+            let v = q - a;
             (0.0..=length).contains(&v.dot(u)) && v.dot(u.normal()).abs() < 7.0
         };
         let near = self.rects.iter().filter(|(id, r)| {
             !skip.contains(id) && (0..=200).any(|i| r.grow(12.0).contains(line.at(i as f64 / 200.0)))
         });
-        self.curve_cost(&line, skip) + near.count() as f64 * 4.0 + self.points.iter().filter(close).count() as f64
+        let (lo, hi) = span(a, b, 7.0);
+        let along = self.points_near(lo, hi).into_iter().filter(|i| close(self.points[*i])).count();
+        self.curve_cost(&line, skip) + near.count() as f64 * 4.0 + along as f64
     }
     fn add_curve(&mut self, c: &Cubic) {
         let pts: Vec<P> = c.samples().collect();
-        self.lines.extend(pts.windows(2).map(|w| (w[0], w[1])));
-        self.points.extend(pts);
+        for w in pts.windows(2) {
+            let (lo, hi) = span(w[0], w[1], 0.0);
+            for k in cells(lo, hi) {
+                self.line_cells.entry(k).or_default().push(self.lines.len());
+            }
+            self.lines.push((w[0], w[1]));
+        }
+        for q in pts {
+            self.point_cells.entry(cell(q)).or_default().push(self.points.len());
+            self.points.push(q);
+        }
     }
 }
 
@@ -132,6 +186,34 @@ fn best<T>(items: impl IntoIterator<Item = (T, f64)>) -> T {
         }
     }
     top.0
+}
+
+/// Like `best`, for candidates whose cost is a known preference plus a measured
+/// cost that is never negative. Candidates are measured in order of preference,
+/// and the search stops once no remaining one could win, which skips most of the
+/// measuring when a good candidate comes early.
+fn best_bounded<T>(items: Vec<(T, f64)>, measure: impl Fn(&T) -> f64) -> T {
+    let mut order: Vec<usize> = (0..items.len()).collect();
+    order.sort_by(|a, b| items[*a].1.total_cmp(&items[*b].1).then(a.cmp(b)));
+    let mut top: Option<(usize, f64)> = None;
+    for i in order {
+        let base = items[i].1;
+        if let Some((_, total)) = top {
+            if base > total + 1e-9 {
+                break;
+            }
+        }
+        let total = base + measure(&items[i].0);
+        let wins = match top {
+            None => true,
+            Some((j, t)) => total < t - 1e-9 || ((total - t).abs() <= 1e-9 && i < j),
+        };
+        if wins {
+            top = Some((i, total));
+        }
+    }
+    let (i, _) = top.expect("at least one candidate");
+    items.into_iter().nth(i).unwrap().0
 }
 
 /// A stoichiometry worth showing.
@@ -282,6 +364,82 @@ fn extra_cofactors(m: &Model, pick: impl Fn(&model::Reaction) -> bool) -> f64 {
     most.unwrap_or(0).saturating_sub(1) as f64
 }
 
+/// The one species on each side of a reaction, if it has exactly one each.
+fn uni_uni(r: &model::Reaction) -> Option<(usize, usize)> {
+    let (a, b) = (distinct(&r.reactants), distinct(&r.products));
+    (a.len() == 1 && b.len() == 1 && a[0] != b[0]).then(|| (a[0], b[0]))
+}
+
+/// Is reaction `ri` one of a pair that undo each other, such as a phosphorylation
+/// and its dephosphorylation? Such pairs are drawn as two arcs.
+fn paired(m: &Model, ri: usize) -> bool {
+    let Some((a, b)) = uni_uni(&m.reactions[ri]) else { return false };
+    m.reactions.iter().enumerate().any(|(i, r)| i != ri && uni_uni(r) == Some((b, a)))
+}
+
+/// Species linked to each other only by pairs of opposite reactions, such as
+/// X, Xp and Xpp: each chain is drawn as a row, in order. Species positioned by
+/// `cycle`, `align` or `place` are left alone.
+fn modification_chains(m: &Model) -> Vec<Vec<usize>> {
+    let ns = m.species.len();
+    let fixed = |s: usize| {
+        m.cycles.iter().any(|c| c.members.contains(&s))
+            || m.aligns.iter().any(|a| a.members.contains(&s))
+            || m.places.iter().any(|p| p.sp == s)
+    };
+    // Every main reaction of an eligible species belongs to a pair.
+    let touches = |s: usize| {
+        m.reactions.iter().enumerate().filter(move |(_, r)| r.reactants.iter().chain(&r.products).any(|q| q.sp == s))
+    };
+    let eligible: Vec<bool> = (0..ns)
+        .map(|s| m.species[s].main && !fixed(s) && touches(s).all(|(i, _)| paired(m, i)))
+        .collect();
+    let mut next: Vec<Vec<usize>> = vec![vec![]; ns];
+    for r in &m.reactions {
+        if let Some((a, b)) = uni_uni(r) {
+            if eligible[a] && eligible[b] && !next[a].contains(&b) {
+                next[a].push(b);
+                next[b].push(a);
+            }
+        }
+    }
+    // The first reaction in the script that starts at a species sets which end comes first.
+    let first_use = |s: usize| m.reactions.iter().position(|r| uni_uni(r).is_some_and(|(a, _)| a == s));
+    let mut seen = vec![false; ns];
+    let mut chains = Vec::new();
+    for s in 0..ns {
+        if seen[s] || next[s].is_empty() {
+            continue;
+        }
+        let mut part = vec![s];
+        seen[s] = true;
+        let mut k = 0;
+        while k < part.len() {
+            for &t in &next[part[k]] {
+                if !seen[t] {
+                    seen[t] = true;
+                    part.push(t);
+                }
+            }
+            k += 1;
+        }
+        // Only a simple line of species makes a row.
+        let ends: Vec<usize> = part.iter().copied().filter(|x| next[*x].len() == 1).collect();
+        if ends.len() != 2 || part.iter().any(|x| next[*x].len() > 2) {
+            continue;
+        }
+        let start = *ends.iter().min_by_key(|e| first_use(**e).unwrap_or(usize::MAX)).unwrap();
+        let mut order = vec![start];
+        while order.len() < part.len() {
+            let last = *order.last().unwrap();
+            let before = order.get(order.len().wrapping_sub(2)).copied();
+            order.push(*next[last].iter().find(|t| Some(**t) != before).unwrap());
+        }
+        chains.push(order);
+    }
+    chains
+}
+
 /// Step 1: positions of the main species.
 fn place_main(m: &Model, nodes: &mut [Node], flow: &Flow) -> Result<(), Vec<Diag>> {
     let ns = m.species.len();
@@ -311,6 +469,25 @@ fn place_main(m: &Model, nodes: &mut [Node], flow: &Flow) -> Result<(), Vec<Diag
         let room = if c.members.iter().any(|s| has_side(*s)) { 45.0 } else { 0.0 };
         let (half_along, half_across) = flow.half(&Rect { c: P::default(), hw, hh }.grow(radius + room));
         blocks.push(Block { members, half_along, half_across });
+    }
+    for chain in modification_chains(m) {
+        // Room for the arcs, and for enzymes that come in from above and below.
+        let enzymes = m.regulations.iter().any(|g| {
+            uni_uni(&m.reactions[g.rxn]).is_some_and(|(a, _)| chain.contains(&a)) && !m.species[g.sp].main
+        });
+        let half = |s: usize| flow.half(&nodes[s].rect);
+        let total: f64 = chain.iter().map(|s| 2.0 * half(*s).1).sum::<f64>() + CHAIN_GAP * (chain.len() - 1) as f64;
+        let mut x = -total / 2.0;
+        let mut members = Vec::new();
+        for &s in &chain {
+            x += half(s).1;
+            members.push((s, flow.across * x));
+            x += half(s).1 + CHAIN_GAP;
+            block_of[s] = blocks.len();
+        }
+        let deepest = chain.iter().map(|s| half(*s).0).fold(0.0, f64::max);
+        let half_along = deepest + BOW + if enzymes { 55.0 } else { 12.0 };
+        blocks.push(Block { members, half_along, half_across: total / 2.0 });
     }
     for s in 0..ns {
         if m.species[s].main && block_of[s] == NO_NODE {
@@ -343,7 +520,35 @@ fn place_main(m: &Model, nodes: &mut [Node], flow: &Flow) -> Result<(), Vec<Diag
             edges.extend(r.products.iter().map(|b| (a.sp, b.sp)));
         }
     }
-    let group_edges: Vec<_> = edges.iter().map(|&(a, b)| (group[block_of[a]], group[block_of[b]])).collect();
+    // Activation from one part of the network to another (a kinase cascade) puts
+    // the part that is activated below. Within one connected pathway, and for
+    // inhibition (usually feedback), regulation does not move anything.
+    let mut part: Vec<usize> = (0..ns).collect();
+    fn root(part: &mut [usize], mut x: usize) -> usize {
+        while part[x] != x {
+            part[x] = part[part[x]];
+            x = part[x];
+        }
+        x
+    }
+    for &(a, b) in &edges {
+        let (ra, rb) = (root(&mut part, a), root(&mut part, b));
+        part[ra] = rb;
+    }
+    let mut signals: Vec<(usize, usize)> = Vec::new(); // regulator, reaction
+    for g in m.regulations.iter().filter(|g| g.activates && m.species[g.sp].main) {
+        let r = &m.reactions[g.rxn];
+        let joined = r.reactants.iter().chain(&r.products).any(|q| root(&mut part, q.sp) == root(&mut part, g.sp));
+        if !joined && !r.reactants.is_empty() {
+            signals.push((g.sp, g.rxn));
+        }
+    }
+    let mut group_edges: Vec<_> = edges.iter().map(|&(a, b)| (group[block_of[a]], group[block_of[b]])).collect();
+    for &(sp, ri) in &signals {
+        for q in &m.reactions[ri].reactants {
+            group_edges.push((group[block_of[sp]], group[block_of[q.sp]]));
+        }
+    }
     let group_rank = rank_groups(nb, &group_edges);
     let rank: Vec<usize> = (0..nb).map(|b| group_rank[group[b]]).collect();
     for (ids, pos) in &same_cross {
@@ -410,6 +615,17 @@ fn place_main(m: &Model, nodes: &mut [Node], flow: &Flow) -> Result<(), Vec<Diag
                 pulls[x].push((y, diff));
                 pulls[y].push((x, -diff));
             }
+        }
+    }
+    // An activator lines up with the middle of the reaction it activates.
+    for &(sp, ri) in &signals {
+        let r = &m.reactions[ri];
+        let (x, y) = (block_of[sp], block_of[r.reactants[0].sp]);
+        if rank[x] != rank[y] {
+            let ends: Vec<f64> = r.reactants.iter().chain(&r.products).map(|q| offset(q.sp)).collect();
+            let diff = ends.iter().sum::<f64>() / ends.len() as f64 - offset(sp);
+            pulls[x].push((y, diff));
+            pulls[y].push((x, -diff));
         }
     }
     // Reactions that skip ranks should not bend the backbone, so they only count
@@ -661,10 +877,7 @@ fn straight_route(r: Rect, node: usize, at: &Junction, first: f64, stop: f64, wo
             let v = r.c - end;
             let (out, level) = (v.dot(n), v.dot(along));
             let tip = end + n * stop;
-            let mut add = |pts: Vec<P>, extra: f64| {
-                let cost: f64 = pts.windows(2).map(|w| world.line_cost(w[0], w[1], &[node])).sum();
-                options.push((pts, cost + extra + k as f64 + i as f64 * 0.4));
-            };
+            let mut add = |pts: Vec<P>, extra: f64| options.push((pts, extra + k as f64 + i as f64 * 0.4));
             if out > r.reach(n) + stop + 15.0 {
                 if level.abs() < 1.0 {
                     add(vec![r.c, tip], 0.0);
@@ -684,7 +897,7 @@ fn straight_route(r: Rect, node: usize, at: &Junction, first: f64, stop: f64, wo
             }
         }
     }
-    best(options)
+    best_bounded(options, |pts| pts.windows(2).map(|w| world.line_cost(w[0], w[1], &[node])).sum())
 }
 
 fn is_double(m: &Model, ri: usize) -> bool {
@@ -785,6 +998,7 @@ fn route(m: &Model, nodes: &[Node], flow: &Flow, ri: usize, world: &World, taken
     let new: Vec<P> = to.iter().filter(|s| !from.contains(s)).map(at).collect();
     let b = if new.is_empty() { a + flow.along * 100.0 } else { mean(&new) };
     let simple = from.len() == 1 && to.len() == 1 && from != to;
+    let pair = paired(m, ri);
     let mut d = (b - a).unit_or(flow.along);
     let mut mid = (a + b) * 0.5;
     if !simple {
@@ -823,9 +1037,15 @@ fn route(m: &Model, nodes: &[Node], flow: &Flow, ri: usize, world: &World, taken
             let product = v.len() >= from.len();
             v.push(if product { edge_out(half(-1.0).rev(), *s) } else { edge_in(half(1.0), *s) });
         }
-        (Junction { j, d, outward: None }, v)
+        (Junction { j, d, outward: pair.then_some(1.0) }, v)
     };
-    let offsets = [0.0, 55.0, -55.0, 95.0, -95.0, 140.0, -140.0, 200.0, -200.0, 270.0, -270.0];
+    let offsets: &[f64] = if pair {
+        // The two reactions of a pair run in opposite directions, so the same
+        // offset puts them on opposite sides.
+        &[BOW, BOW + 20.0, BOW + 45.0, BOW + 80.0]
+    } else {
+        &[0.0, 55.0, -55.0, 95.0, -95.0, 140.0, -140.0, 200.0, -200.0, 270.0, -270.0]
+    };
     let crowded = |j: P| taken.iter().filter(|t| (t.j - j).len() < 30.0).count() as f64 * 50.0;
     let curved = |off: f64| {
         let cand = build(off);
@@ -834,7 +1054,7 @@ fn route(m: &Model, nodes: &[Node], flow: &Flow, ri: usize, world: &World, taken
         (cand, cost)
     };
     if reaction_style(m, ri).route != Some(model::Route::Straight) {
-        return best(offsets.into_iter().map(curved));
+        return best(offsets.iter().copied().map(curved));
     }
 
     // Straight: the direct way if it is free, else out to a lane beside the
