@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="236.66" height="727.6" viewBox="-51.51 -20 236.66 727.6" font-family="Helvetica, Arial, sans-serif">
+  <path d="M35.65 37.76 L35.65 90.6" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="35.65,31.6 31.95,40.4 39.34,40.4" fill="#333333"/>
+  <path d="M35.65 90.6 L35.65 143.44" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="35.65,149.6 39.34,140.8 31.95,140.8" fill="#333333"/>
+  <path d="M35.65 191.36 L35.65 244.2" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="35.65,185.2 31.95,194 39.34,194" fill="#333333"/>
+  <path d="M35.65 244.2 L35.65 297.04" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="35.65,303.2 39.34,294.4 31.95,294.4" fill="#333333"/>
+  <path d="M35.65 344.96 L35.65 379.8" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="35.65,338.8 31.95,347.6 39.34,347.6" fill="#333333"/>
+  <path d="M35.65 379.8 L35.65 414.64" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="35.65,420.8 39.34,412 31.95,412" fill="#333333"/>
+  <path d="M35.65 462.56 L35.65 497.4" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="35.65,456.4 31.95,465.2 39.34,465.2" fill="#333333"/>
+  <path d="M35.65 497.4 L35.65 532.24" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="35.65,538.4 39.34,529.6 31.95,529.6" fill="#333333"/>
+  <path d="M35.65 574 L35.65 615" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M35.65 615 L35.65 649.84" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="35.65,656 39.34,647.2 31.95,647.2" fill="#333333"/>
+  <path d="M48.16 31.6 C74.09 69.6 90.65 103.71 90.65 167.4" fill="none" stroke="firebrick" stroke-width="1.4"/>
+  <path d="M90.65 167.4 C90.65 228.23 75.55 262.07 51.6 298.09" fill="none" stroke="firebrick" stroke-width="1.4"/>
+  <polygon points="48.16,303.2 56.15,297.98 50.03,293.84" fill="firebrick"/>
+  <path d="M3.65 66.56 C21.25 66.87 35.65 69.87 35.65 90.6" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M3.65 46.37 C20.74 50.15 35.65 64.98 35.65 90.6" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M35.65 90.6 C35.65 109.19 24.64 113.73 9.81 114.65" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="3.65,114.85 12.5,118.42 12.4,111.03" fill="#333333"/>
+  <path d="M3.65 220.17 C21.23 220.49 35.65 223.49 35.65 244.2" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M35.65 244.2 C35.65 262.38 24.45 266.89 9.8 267.95" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="3.65,268.21 12.54,271.69 12.36,264.3" fill="#333333"/>
+  <path d="M35.65 497.4 C35.65 515.63 46.82 520.14 61.49 521.18" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="67.65,521.43 58.94,517.53 58.77,524.92" fill="#333333"/>
+  <path d="M67.65 590.97 C50.07 591.29 35.65 594.29 35.65 615" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M35.65 615 C35.65 633.18 46.85 637.69 61.49 638.75" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="67.65,639.01 58.94,635.1 58.76,642.49" fill="#333333"/>
+  <path d="M122.65 143.17 C104.83 143.33 90.65 146.35 90.65 167.4" fill="none" stroke="firebrick" stroke-width="1.4"/>
+  <path d="M122.65 124.39 C105.07 129.58 90.65 143.98 90.65 167.4" fill="none" stroke="firebrick" stroke-width="1.4"/>
+  <path d="M90.65 167.4 C90.65 186.24 101.54 190.88 116.49 191.73" fill="none" stroke="firebrick" stroke-width="1.4"/>
+  <polygon points="122.65,191.89 113.87,188.13 113.82,195.53" fill="firebrick"/>
+  <rect x="11.92" y="0" width="47.46" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="35.65" y="18.35" font-size="13" text-anchor="middle" fill="#111111">GAP</text>
+  <rect x="11.92" y="153.6" width="47.46" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="35.65" y="171.95" font-size="13" text-anchor="middle" fill="#111111">BPG</text>
+  <rect x="12.64" y="307.2" width="46.01" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="35.65" y="325.55" font-size="13" text-anchor="middle" fill="#111111">PG3</text>
+  <rect x="12.64" y="424.8" width="46.01" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="35.65" y="443.15" font-size="13" text-anchor="middle" fill="#111111">PG2</text>
+  <rect x="12.64" y="542.4" width="46.01" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="35.65" y="560.75" font-size="13" text-anchor="middle" fill="#111111">PEP</text>
+  <rect x="0" y="660" width="71.3" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="35.65" y="678.35" font-size="13" text-anchor="middle" fill="#111111">Pyruvate</text>
+  <text x="-11.96" y="70.45" font-size="11" text-anchor="middle" fill="#111111">NAD</text>
+  <text x="-5.24" y="49.25" font-size="11" text-anchor="middle" fill="#111111">Pi</text>
+  <text x="-15.93" y="118.45" font-size="11" text-anchor="middle" fill="#111111">NADH</text>
+  <text x="-11.66" y="224.05" font-size="11" text-anchor="middle" fill="#111111">ADP</text>
+  <text x="-11.05" y="272.05" font-size="11" text-anchor="middle" fill="#111111">ATP</text>
+  <text x="82.96" y="525.25" font-size="11" text-anchor="middle" fill="#111111">H2O</text>
+  <text x="82.96" y="594.85" font-size="11" text-anchor="middle" fill="#111111">ADP</text>
+  <text x="82.35" y="642.85" font-size="11" text-anchor="middle" fill="#111111">ATP</text>
+  <text x="141.93" y="147.25" font-size="11" text-anchor="middle" fill="#111111">NADP</text>
+  <text x="137.96" y="126.05" font-size="11" text-anchor="middle" fill="#111111">H2O</text>
+  <text x="145.9" y="195.25" font-size="11" text-anchor="middle" fill="#111111">NADPH</text>
+  <text x="10.09" y="94.45" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">GAPDH</text>
+  <text x="53.27" y="248.05" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">PGK</text>
+  <text x="54.18" y="383.65" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">PGM</text>
+  <text x="17.73" y="501.25" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">ENO</text>
+  <text x="22.31" y="618.85" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">PK</text>
+  <text x="112.24" y="171.25" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">GAPN</text>
+</svg>

@@ -1,0 +1,27 @@
+model UpperGlycolysis
+  compartment cytosol;
+  species Glucose in cytosol;
+  species G6P in cytosol;
+  species ATP in cytosol;
+  species ADP in cytosol;
+  species F6P in cytosol;
+  species F16BP in cytosol;
+  species GAP in cytosol;
+  species DHAP in cytosol;
+  species F26BP in cytosol;
+
+  HK: Glucose + ATP => G6P + ADP;
+  PGI: G6P -> F6P; kf*G6P - kr*F6P;
+  PFK: F6P + ATP => F16BP + ADP;
+  ALD: F16BP -> GAP + DHAP;
+  TPI: DHAP -> GAP;
+
+  G6P -| HK;
+  ATP -| PFK;
+  F26BP -o PFK;
+
+  kf = 2;
+  kr = 1;
+
+  F16BP is "Fructose 1,6-bisphosphate";
+end

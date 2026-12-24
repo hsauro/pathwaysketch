@@ -1,0 +1,10 @@
+// The same pathway as skip.pds, with the skipping reaction in straight lines.
+pathway SkipStraight
+  R1: A => B [ATP => ADP]
+  R2: B => C
+  R3: C => D [NAD => NADH]
+  R4: D => E
+  R5: A => E
+  style species { fill: #DCEBFA }
+  style R5 { route: straight }
+end

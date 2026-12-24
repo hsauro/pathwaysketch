@@ -1,0 +1,30 @@
+// Glycolysis and the TCA cycle: a test of a full textbook figure.
+pathway GlycolysisTCA
+  HK:    Glucose => G6P [ATP => ADP]
+  PGI:   G6P -> F6P
+  PFK:   F6P => F16BP [ATP => ADP]
+  ALD:   F16BP -> DHAP + GAP
+  TPI:   DHAP -> GAP
+  GAPDH: GAP -> BPG [NAD + Pi -> NADH]
+  PGK:   BPG -> PG3 [ADP -> ATP]
+  PGM:   PG3 -> PG2
+  ENO:   PG2 -> PEP [-> H2O]
+  PK:    PEP => Pyruvate [ADP => ATP]
+  PDH:   Pyruvate => AcCoA [NAD + CoA => NADH + CO2]
+
+  CS:    AcCoA + OAA => Citrate [=> CoA]
+  ACO:   Citrate -> Isocitrate
+  IDH:   Isocitrate => aKG [NAD => NADH + CO2]
+  KGDH:  aKG => SucCoA [NAD + CoA => NADH + CO2]
+  SCS:   SucCoA -> Succinate [GDP + Pi -> GTP + CoA]
+  SDH:   Succinate -> Fumarate [FAD -> FADH2]
+  FH:    Fumarate -> Malate
+  MDH:   Malate -> OAA [NAD -> NADH]
+
+  ATP -| PFK
+  F16BP -o PK
+  align row: DHAP, GAP
+  cycle TCA clockwise: Citrate, Isocitrate, aKG, SucCoA, Succinate, Fumarate, Malate, OAA
+  style species { fill: #DCEBFA }
+  style OAA { fill: #FFE8C2 }
+end

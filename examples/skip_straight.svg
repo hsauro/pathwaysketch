@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="165.56" height="538" viewBox="-72.47 -20 165.56 538" font-family="Helvetica, Arial, sans-serif">
+  <path d="M14.69 31.6 L14.69 72.6" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M14.69 72.6 L14.69 107.44" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="14.69,113.6 18.39,104.8 11,104.8" fill="#333333"/>
+  <path d="M14.69 149.2 L14.69 190.2" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M14.69 190.2 L14.69 225.04" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="14.69,231.2 18.39,222.4 11,222.4" fill="#333333"/>
+  <path d="M14.69 266.8 L14.69 307.8" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M14.69 307.8 L14.69 342.64" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="14.69,348.8 18.39,340 11,340" fill="#333333"/>
+  <path d="M14.69 384.4 L14.69 425.4" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M14.69 425.4 L14.69 460.24" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="14.69,466.4 18.39,457.6 11,457.6" fill="#333333"/>
+  <path d="M33.03 13.8 L45.03 13.8 C49.43 13.8 53.03 17.4 53.03 21.8 L53.03 249" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M53.03 249 L53.03 476.2 C53.03 480.6 49.43 484.2 45.03 484.2 L39.19 484.2" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="33.03,484.2 41.83,487.9 41.83,480.5" fill="#333333"/>
+  <path d="M-17.31 48.59 C0.23 48.93 14.69 51.94 14.69 72.6" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M14.69 72.6 C14.69 90.83 3.52 95.34 -11.15 96.38" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="-17.31,96.63 -8.42,100.12 -8.6,92.73" fill="#333333"/>
+  <path d="M-17.31 283.76 C0.29 284.07 14.69 287.07 14.69 307.8" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M14.69 307.8 C14.69 326.39 3.68 330.93 -11.15 331.85" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="-17.31,332.05 -8.46,335.62 -8.56,328.23" fill="#333333"/>
+  <rect x="0.36" y="0" width="28.67" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="14.69" y="18.35" font-size="13" text-anchor="middle" fill="#111111">A</text>
+  <rect x="0.36" y="117.6" width="28.67" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="14.69" y="135.95" font-size="13" text-anchor="middle" fill="#111111">B</text>
+  <rect x="0" y="235.2" width="29.39" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="14.69" y="253.55" font-size="13" text-anchor="middle" fill="#111111">C</text>
+  <rect x="0" y="352.8" width="29.39" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="14.69" y="371.15" font-size="13" text-anchor="middle" fill="#111111">D</text>
+  <rect x="0.36" y="470.4" width="28.67" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="14.69" y="488.75" font-size="13" text-anchor="middle" fill="#111111">E</text>
+  <text x="-32" y="52.45" font-size="11" text-anchor="middle" fill="#111111">ATP</text>
+  <text x="-32.62" y="100.45" font-size="11" text-anchor="middle" fill="#111111">ADP</text>
+  <text x="-32.92" y="287.65" font-size="11" text-anchor="middle" fill="#111111">NAD</text>
+  <text x="-36.89" y="335.65" font-size="11" text-anchor="middle" fill="#111111">NADH</text>
+  <text x="27.72" y="76.45" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">R1</text>
+  <text x="27.72" y="194.05" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">R2</text>
+  <text x="27.72" y="311.65" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">R3</text>
+  <text x="27.72" y="429.25" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">R4</text>
+  <text x="66.06" y="252.85" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">R5</text>
+</svg>

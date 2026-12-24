@@ -1,0 +1,23 @@
+pathway UpperGlycolysis
+  direction down
+
+  HK:  Glucose => G6P [ATP => ADP]
+  PGI: G6P -> F6P ; kf*G6P - kr*F6P
+  PFK: F6P => F16BP [ATP => ADP]
+  ALD: F16BP -> GAP + DHAP
+  TPI: DHAP -> GAP
+
+  G6P   -| HK
+  ATP   -| PFK
+  F26BP -o PFK
+
+  kf = 2
+  kr = 1
+  F16BP is "Fructose 1,6-bisphosphate"
+  compartment cytosol { Glucose, G6P, F6P, F16BP, GAP, DHAP, ATP, ADP, F26BP }
+
+  place F26BP left of PFK
+  align row: DHAP, GAP
+  style species { fill: #DCEBFA; shape: rounded }
+  style cofactors { font: 8 }
+end

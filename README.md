@@ -1,0 +1,130 @@
+# Pathway Drawing Script
+
+A small text language for drawing biochemical pathways. One script gives a figure
+(SVG) and a plain Antimony model.
+
+```
+pathway Example
+  HK:  Glucose => G6P [ATP => ADP]
+  PGI: G6P -> F6P
+  G6P -| HK
+end
+```
+
+## Use
+
+```
+cargo build --release
+target\release\pds examples\upper_glycolysis.pds                  writes examples\upper_glycolysis.svg
+target\release\pds examples\upper_glycolysis.pds -o glyc.svg
+target\release\pds examples\upper_glycolysis.pds -o glyc.ant      Antimony
+```
+
+An existing output file is replaced. Errors are reported as `file:line:column`.
+
+## Grammar
+
+One statement per line. `//` starts a comment. Names are case-sensitive.
+Statements can be in any order.
+
+```
+file        = "pathway" ID NL { [ statement ] NL } "end" [ NL ]
+
+statement   = reaction | regulation | label | compartment | assignment   // model
+            | direction | place | align | cycle | style                  // drawing
+
+// ---- Model: exported to Antimony ----
+reaction    = ID ":" side arrow side [ cofactors ] [ ";" [ rate ] ]
+cofactors   = "[" side arrow side "]"
+side        = [ term { "+" term } ]          // may be empty: source or sink
+term        = [ NUMBER ] [ "$" ] ID          // $ = fixed species
+arrow       = "->" | "=>"                    // reversible | irreversible
+rate        = text to end of line            // passed through, not interpreted
+
+regulation  = ID ( "-|" | "-o" ) ID          // species, then reaction
+label       = ID "is" STRING                 // species, reaction or compartment
+compartment = "compartment" ID [ "{" ID { "," ID } "}" ]
+assignment  = ID "=" NUMBER
+
+// ---- Drawing: dropped on export ----
+direction   = "direction" ( "down" | "up" | "left" | "right" )
+place       = "place" ID ( relation ID [ "by" NUMBER ]
+                         | "at" "(" NUMBER "," NUMBER ")" )
+relation    = "left" "of" | "right" "of" | "above" | "below"
+align       = "align" ( "row" | "column" ) ":" ID "," ID { "," ID }
+cycle       = "cycle" ID [ "clockwise" | "counterclockwise" ] ":"
+              ID "," ID "," ID { "," ID }
+style       = "style" ( ID | "species" | "reactions" | "cofactors"
+                        | "regulations" )
+              "{" [ property { ";" property } [ ";" ] ] "}"
+property    = ID ":" value
+value       = ID | NUMBER | COLOR
+
+ID          = letter or "_", then letters, digits, "_"
+NUMBER      = decimal, optional "-" and exponent
+COLOR       = "#" followed by 6 hex digits
+```
+
+Style properties:
+
+| Property | Value | Applies to |
+|---|---|---|
+| `fill` | color name, `#RRGGBB` or `none` | species, cofactors |
+| `stroke` | same | all |
+| `width` | line width | all |
+| `font` | font size | all |
+| `shape` | `rounded`, `rect`, `ellipse`, `none` | species, cofactors |
+| `arrow` | `single`, `double` | reactions |
+| `route` | `straight`, `curved` | reactions, regulations |
+
+A style for one name wins over a style for a whole group. A reaction's style also
+applies to the regulation lines that end at it.
+
+`route` chooses between curves and horizontal and vertical lines:
+
+```
+style R5 { route: straight }            // one reaction
+style reactions { route: straight }     // all reactions
+style regulations { route: curved }     // all regulation lines
+```
+
+- For reactions the default is `curved`. `straight` matters for a reaction that has
+  to go around something, such as one that skips several steps. It does not change
+  a branch that has a clear way, or a step on a `cycle`.
+- For regulation the default is `straight`. It applies to lines that start at a
+  species in the main flow, such as feedback and feedforward.
+
+## Rules
+
+- Species are declared by use. Species, reactions and compartments share one
+  set of names, and names that Antimony reserves are refused.
+- The arrow inside `[...]` must match the reaction's arrow.
+- Each species in `[...]` is drawn as its own copy. So is a regulator, unless it
+  also takes part in a reaction outside brackets. All copies export as one species.
+- `align` and `cycle` take species that appear in a reaction outside brackets.
+  `align` draws them in the order listed. The first species of a `cycle` is at the top.
+- `cycle` only arranges species. The reactions must be written separately.
+- `place ... by` is the distance between centers. Without it the boxes are 45 apart.
+- `place ... at (x, y)`: units are pixels, y points down, and (0, 0) is the top
+  left corner of the automatic layout.
+- A species in a main reaction can only be placed next to another such species.
+  Copies can also be placed next to a reaction, if there is just one copy.
+- A species can be positioned by only one statement.
+- A reversible reaction is drawn with two arrowheads, but its cofactor arc shows
+  only the written direction. `arrow` changes both.
+
+## Current limits
+
+- A single copy of a repeated cofactor cannot be moved or styled.
+- Species only have one compartment; write transport with two species.
+- A compartment is outlined as one box around its species. If another species
+  falls inside that box, the outline is left out with a warning.
+- Output is SVG only. Text widths are estimated for Helvetica/Arial.
+
+## Code
+
+`lexer` and `parser` produce statements (`ast`), `model` checks them, `antimony`
+exports the result, and `layout` turns it into shapes (`scene`) that `svg` writes.
+A new output format only has to handle the few shapes in `scene.rs`.
+
+`cargo test` runs the tests.

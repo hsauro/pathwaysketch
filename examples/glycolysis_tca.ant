@@ -1,0 +1,57 @@
+model GlycolysisTCA
+  species Glucose;
+  species G6P;
+  species ATP;
+  species ADP;
+  species F6P;
+  species F16BP;
+  species DHAP;
+  species GAP;
+  species BPG;
+  species NAD;
+  species Pi;
+  species NADH;
+  species PG3;
+  species PG2;
+  species PEP;
+  species H2O;
+  species Pyruvate;
+  species AcCoA;
+  species CoA;
+  species CO2;
+  species OAA;
+  species Citrate;
+  species Isocitrate;
+  species aKG;
+  species SucCoA;
+  species Succinate;
+  species GDP;
+  species GTP;
+  species Fumarate;
+  species FAD;
+  species FADH2;
+  species Malate;
+
+  HK: Glucose + ATP => G6P + ADP;
+  PGI: G6P -> F6P;
+  PFK: F6P + ATP => F16BP + ADP;
+  ALD: F16BP -> DHAP + GAP;
+  TPI: DHAP -> GAP;
+  GAPDH: GAP + NAD + Pi -> BPG + NADH;
+  PGK: BPG + ADP -> PG3 + ATP;
+  PGM: PG3 -> PG2;
+  ENO: PG2 -> PEP + H2O;
+  PK: PEP + ADP => Pyruvate + ATP;
+  PDH: Pyruvate + NAD + CoA => AcCoA + NADH + CO2;
+  CS: AcCoA + OAA => Citrate + CoA;
+  ACO: Citrate -> Isocitrate;
+  IDH: Isocitrate + NAD => aKG + NADH + CO2;
+  KGDH: aKG + NAD + CoA => SucCoA + NADH + CO2;
+  SCS: SucCoA + GDP + Pi -> Succinate + GTP + CoA;
+  SDH: Succinate + FAD -> Fumarate + FADH2;
+  FH: Fumarate -> Malate;
+  MDH: Malate + NAD -> OAA + NADH;
+
+  ATP -| PFK;
+  F16BP -o PK;
+end

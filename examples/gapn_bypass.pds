@@ -1,0 +1,12 @@
+// Lower glycolysis with the GAPN bypass: GAP is oxidized directly to PG3,
+// skipping BPG, so no ATP is made at that step.
+pathway GapnBypass
+  GAPDH: GAP -> BPG [NAD + Pi -> NADH]
+  PGK:   BPG -> PG3 [ADP -> ATP]
+  PGM:   PG3 -> PG2
+  ENO:   PG2 -> PEP [-> H2O]
+  PK:    PEP => Pyruvate [ADP => ATP]
+  GAPN:  GAP => PG3 [NADP + H2O => NADPH]
+  style species { fill: #DCEBFA }
+  style GAPN { stroke: firebrick }
+end

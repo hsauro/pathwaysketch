@@ -1,0 +1,9 @@
+// R5 goes from A straight to E, skipping B, C and D.
+pathway Skip
+  R1: A => B [ATP => ADP]
+  R2: B => C
+  R3: C => D [NAD => NADH]
+  R4: D => E
+  R5: A => E
+  style species { fill: #DCEBFA }
+end
