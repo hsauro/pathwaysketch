@@ -45,10 +45,12 @@ script shown with it.
    [PathwaySketch and Antimony](#pathwaysketch-and-antimony)
 3. [Reactions](#3-reactions)
 4. [Cofactors](#4-cofactors)
-5. [Regulation](#5-regulation)
+5. [Regulation](#5-regulation), including
+   [styling one regulation line](#styling-one-regulation-line) (named regulations, `route`, `via`)
 6. [Rate laws, values and labels](#6-rate-laws-values-and-labels)
 7. [Compartments](#7-compartments)
-8. [Layout](#8-layout)
+8. [Layout](#8-layout), including
+   [signaling: modification cycles and cascades](#signaling-modification-cycles-and-cascades)
 9. [Styles](#9-styles)
 10. [Antimony](#10-antimony)
 11. [Output formats](#11-output-formats)
@@ -242,17 +244,37 @@ end
 ### Styling one regulation line
 
 A regulation can be given a name, as in Antimony: `w1: Wee1 -o Inh`. A named
-regulation can be styled on its own, which is useful when lines cross:
+regulation can be styled on its own, which is useful when lines cross.
 
+Here the feedback line goes around the left side, where there is room:
+
+<!-- figure: hints-default -->
 ```
 pathway Hints
   R1: A => B
   R2: B => C
   R3: C => D
   fb: D -| R1
-  style fb { route: straight; via: left; stroke: firebrick }
+  style fb { stroke: firebrick }
 end
 ```
+
+![The feedback line on its default side](img/hints-default.svg)
+
+Naming it `fb` lets one style move it to the other side:
+
+<!-- figure: hints -->
+```
+pathway Hints
+  R1: A => B
+  R2: B => C
+  R3: C => D
+  fb: D -| R1
+  style fb { route: straight; via: right; stroke: firebrick }
+end
+```
+
+![The same line taken around the right side with via](img/hints.svg)
 
 - `route: direct` draws one straight line; `straight` uses horizontal and vertical
   pieces; `curved` one arc.

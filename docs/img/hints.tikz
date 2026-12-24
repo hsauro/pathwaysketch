@@ -1,0 +1,30 @@
+% Made by pathwaysketch. Needs \usepackage{tikz}; the fonts follow the document.
+\begin{tikzpicture}[x=0.75pt, y=-0.75pt, line cap=round, line join=round]
+  \definecolor{psk111111}{HTML}{111111}
+  \definecolor{psk333333}{HTML}{333333}
+  \definecolor{psk666666}{HTML}{666666}
+  \definecolor{pskfirebrick}{rgb}{.698,.132,.132}
+  \definecolor{pskwhite}{rgb}{1,1,1}
+  \draw[psk333333, line width=1.05pt] (14.69,31.6) -- (14.69,72.6);
+  \draw[psk333333, line width=1.05pt] (14.69,72.6) -- (14.69,107.44);
+  \fill[psk333333] (14.69,113.6) -- (18.39,104.8) -- (11,104.8) -- cycle;
+  \draw[psk333333, line width=1.05pt] (14.69,149.2) -- (14.69,190.2);
+  \draw[psk333333, line width=1.05pt] (14.69,190.2) -- (14.69,225.04);
+  \fill[psk333333] (14.69,231.2) -- (18.39,222.4) -- (11,222.4) -- cycle;
+  \draw[psk333333, line width=1.05pt] (14.69,266.8) -- (14.69,307.8);
+  \draw[psk333333, line width=1.05pt] (14.69,307.8) -- (14.69,342.64);
+  \fill[psk333333] (14.69,348.8) -- (18.39,340) -- (11,340) -- cycle;
+  \draw[pskfirebrick, line width=1.05pt] (31.39,366.6) -- (45.39,366.6) .. controls (49.79,366.6) and (53.39,363) .. (53.39,358.6) -- (53.39,80.6) .. controls (53.39,76.2) and (49.79,72.6) .. (45.39,72.6) -- (22.69,72.6);
+  \draw[pskfirebrick, line width=1.57pt] (22.69,79) -- (22.69,66.2);
+  \path[fill=pskwhite, draw=psk333333, line width=0.9pt, rounded corners=4.5pt] (0.36,0) rectangle (29.03,27.6);
+  \node[text=psk111111, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{9.75}{11.7}\selectfont] at (14.69,13.8) {A};
+  \path[fill=pskwhite, draw=psk333333, line width=0.9pt, rounded corners=4.5pt] (0.36,117.6) rectangle (29.03,145.2);
+  \node[text=psk111111, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{9.75}{11.7}\selectfont] at (14.69,131.4) {B};
+  \path[fill=pskwhite, draw=psk333333, line width=0.9pt, rounded corners=4.5pt] (0,235.2) rectangle (29.39,262.8);
+  \node[text=psk111111, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{9.75}{11.7}\selectfont] at (14.69,249) {C};
+  \path[fill=pskwhite, draw=psk333333, line width=0.9pt, rounded corners=4.5pt] (0,352.8) rectangle (29.39,380.4);
+  \node[text=psk111111, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{9.75}{11.7}\selectfont] at (14.69,366.6) {D};
+  \node[text=psk666666, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{8.25}{9.9}\selectfont\itshape] at (27.72,58.6) {R1};
+  \node[text=psk666666, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{8.25}{9.9}\selectfont\itshape] at (27.72,190.2) {R2};
+  \node[text=psk666666, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{8.25}{9.9}\selectfont\itshape] at (27.72,307.8) {R3};
+\end{tikzpicture}

@@ -136,13 +136,17 @@ PathwaySketch from the script shown with it.
 \item
   \hyperref[4-cofactors]{Cofactors}
 \item
-  \hyperref[5-regulation]{Regulation}
+  \hyperref[5-regulation]{Regulation}, including
+  \hyperref[styling-one-regulation-line]{styling one regulation line}
+  (named regulations, \texttt{route}, \texttt{via})
 \item
   \hyperref[6-rate-laws-values-and-labels]{Rate laws, values and labels}
 \item
   \hyperref[7-compartments]{Compartments}
 \item
-  \hyperref[8-layout]{Layout}
+  \hyperref[8-layout]{Layout}, including
+  \hyperref[signaling-modification-cycles-and-cascades]{signaling:
+  modification cycles and cascades}
 \item
   \hyperref[9-styles]{Styles}
 \item
@@ -434,7 +438,9 @@ line}\label{styling-one-regulation-line}
 
 A regulation can be given a name, as in Antimony:
 \texttt{w1:\ Wee1\ -o\ Inh}. A named regulation can be styled on its
-own, which is useful when lines cross:
+own, which is useful when lines cross.
+
+Here the feedback line goes around the left side, where there is room:
 
 \begin{verbatim}
 pathway Hints
@@ -442,9 +448,25 @@ pathway Hints
   R2: B => C
   R3: C => D
   fb: D -| R1
-  style fb { route: straight; via: left; stroke: firebrick }
+  style fb { stroke: firebrick }
 end
 \end{verbatim}
+
+\begin{center}\begin{adjustbox}{max width=\linewidth}\input{img/hints-default.tikz}\end{adjustbox}\end{center}
+
+Naming it \texttt{fb} lets one style move it to the other side:
+
+\begin{verbatim}
+pathway Hints
+  R1: A => B
+  R2: B => C
+  R3: C => D
+  fb: D -| R1
+  style fb { route: straight; via: right; stroke: firebrick }
+end
+\end{verbatim}
+
+\begin{center}\begin{adjustbox}{max width=\linewidth}\input{img/hints.tikz}\end{adjustbox}\end{center}
 
 \begin{itemize}
 \tightlist
