@@ -11,8 +11,8 @@ ways: it exports a script to a valid Antimony model (`-o model.ant`), and it rea
 Antimony models. Only what the other side cannot hold is left out (drawing
 commands one way; rules, events and annotations, kept as comments, the other).
 
-**New here? Read the [manual](docs/manual.md)**: every statement explained with a
-small example and the figure it draws. This README is the short reference.
+**New here? Read the [manual](docs/manual.md)** (also as a [PDF](docs/manual.pdf)):
+every statement explained with a small example and the figure it draws. This README is the short reference.
 
 ```
 pathway Example
