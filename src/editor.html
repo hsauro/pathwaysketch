@@ -63,7 +63,10 @@
   <span class="spacer"></span>
   <div class="group"><span>Export</span>
     <button data-fmt="svg">SVG</button><button data-fmt="pdf" title="Needs LaTeX">PDF</button>
-    <button data-fmt="tikz">TikZ</button><button data-fmt="tex">LaTeX</button><button data-fmt="ant">Antimony</button>
+    <button data-fmt="tikz" title="A tikzpicture to paste or \input into a LaTeX document that loads tikz">TikZ picture</button>
+    <button id="copyTikz" title="Copy the tikzpicture, to paste into another document">Copy TikZ</button>
+    <button data-fmt="tex" title="A complete LaTeX document that compiles on its own with pdflatex">TikZ document</button>
+    <button data-fmt="ant">Antimony</button>
   </div>
   <label class="button" title="Turn an Antimony model into a script">Import Antimony<input type="file" id="import" accept=".ant,.antimony,.txt" hidden></label>
   <select id="examples"><option value="">Examples...</option></select>
@@ -274,6 +277,16 @@ for (const b of document.querySelectorAll("[data-fmt]")) {
     }
   };
 }
+
+$("copyTikz").onclick = async () => {
+  try {
+    const text = await (await api("/export?fmt=tikz", source.value, true)).text();
+    await navigator.clipboard.writeText(text);
+    say([{ kind: "info", text: "Copied the TikZ picture. Paste it into a LaTeX document that has \\usepackage{tikz}." }]);
+  } catch (e) {
+    say([{ kind: "error", text: "Not copied: " + (e.message || e) }]);
+  }
+};
 
 $("import").onchange = async e => {
   const f = e.target.files[0];
