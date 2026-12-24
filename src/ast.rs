@@ -82,12 +82,14 @@ pub enum Stmt {
     Regulation { species: Name, activates: bool, reaction: Name },
     Label { name: Name, text: String },
     Compartment { name: Name, members: Vec<Name> },
-    Assign { name: Name, value: Num },
+    Assign { name: Name, value: String },
     Direction { pos: Pos, dir: Direction },
     Place { name: Name, how: Placement },
     Align { row: bool, members: Vec<Name> },
     Cycle { name: Name, clockwise: bool, members: Vec<Name> },
     Style { target: Name, props: Vec<Property> },
+    /// An Antimony function definition, kept as written for export.
+    Function { text: String },
 }
 
 #[derive(Debug, Clone, PartialEq)]

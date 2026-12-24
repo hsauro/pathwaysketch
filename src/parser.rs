@@ -215,7 +215,12 @@ impl Line {
             Some(Tok::Sym("=")) => {
                 let name = self.name("a name")?;
                 self.i += 1;
-                return Ok(Stmt::Assign { name, value: self.number()? });
+                if let Some(Tok::Rest(value)) = self.peek() {
+                    let value = value.clone();
+                    self.i += 1;
+                    return Ok(Stmt::Assign { name, value });
+                }
+                return self.expected("a value");
             }
             Some(Tok::Id(s)) if s == "is" => {
                 let name = self.name("a name")?;
@@ -304,7 +309,23 @@ pub fn parse(src: &str) -> Result<Script, Vec<Diag>> {
     let mut stmts = Vec::new();
     let mut ended = false;
     let mut last = Pos { line: 1, col: 1 };
+    // An open `function` block: its first line and the text so far.
+    let mut function: Option<(Pos, String)> = None;
     for (k, text) in src.trim_start_matches('\u{feff}').lines().enumerate() {
+        if let Some((_, body)) = &mut function {
+            body.push('\n');
+            body.push_str(text.trim_end());
+            if text.trim() == "end" {
+                let (_, body) = function.take().unwrap();
+                stmts.push(Stmt::Function { text: body });
+            }
+            continue;
+        }
+        if name.is_some() && !ended && text.trim_start().starts_with("function ") {
+            let pos = Pos { line: k + 1, col: text.len() - text.trim_start().len() + 1 };
+            function = Some((pos, text.trim().to_string()));
+            continue;
+        }
         let toks = match lex_line(text, k + 1) {
             Ok(t) => t,
             Err(e) => {
@@ -347,6 +368,9 @@ pub fn parse(src: &str) -> Result<Script, Vec<Diag>> {
             Ok(s) => stmts.push(s),
             Err(e) => errs.push(e),
         }
+    }
+    if let Some((pos, _)) = function {
+        errs.push(Diag::new(pos, "missing 'end' for this function"));
     }
     if !ended && errs.is_empty() {
         let what = if name.is_none() { "the script is empty" } else { "missing 'end'" };

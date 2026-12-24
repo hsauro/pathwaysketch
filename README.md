@@ -24,6 +24,34 @@ target\release\pathwaysketch examples\upper_glycolysis.pds -o glyc.ant  (Antimon
 
 An existing output file is replaced. Errors are reported as `file:line:column`.
 
+## Antimony import
+
+An Antimony model (`.ant`, `.antimony`, or any file with `--antimony`) can be drawn
+directly, or turned into a script to adjust the layout:
+
+```
+pathwaysketch examples\glycolysis_model.ant -o glycolysis_model.pds   (script to edit)
+pathwaysketch examples\glycolysis_model.ant                           (figure)
+```
+
+- **Kept:** reactions, rate laws, regulation (`-|`, `-o`), species, compartments, fixed
+  species, values, functions, and display names of species and compartments.
+- **Cofactors:** ATP, ADP, NAD(H), NADP(H), CoA, Pi, H2O, CO2 and similar species are
+  put in `[...]`, matched without case and ignoring suffixes such as `_c`. A side
+  whose species are all cofactors keeps them in the main flow. `--cofactors A,B,C`
+  replaces the list; `--cofactors none` turns it off.
+- **Comments in the script:** species that appear in a rate law but not in the
+  reaction (possible regulators), interactions that cannot be drawn (`-(`), species
+  in no reaction, and statements with no counterpart such as rules and events.
+- **Left out:** annotations (units, SBO terms, links, notes) and reaction display
+  names, which are often long. `--ids` also leaves out species display names.
+- In a model with several modules, the one marked `*` is read, or else the last one.
+  Submodels are not supported.
+
+Exporting the script gives the same reactions, rate laws and stoichiometry as the
+original, as checked with libAntimony on BioModels conversions. What is kept
+only as comments (rules, events) is not exported.
+
 ## Grammar
 
 One statement per line. `//` starts a comment. Names are case-sensitive.
@@ -33,6 +61,7 @@ Statements can be in any order.
 file        = "pathway" ID NL { [ statement ] NL } "end" [ NL ]
 
 statement   = reaction | regulation | label | compartment | assignment   // model
+            | function
             | direction | place | align | cycle | style                  // drawing
 
 // ---- Model: exported to Antimony ----
@@ -46,7 +75,9 @@ rate        = text to end of line            // passed through, not interpreted
 regulation  = ID ( "-|" | "-o" ) ID          // species, then reaction
 label       = ID "is" STRING                 // species, reaction or compartment
 compartment = "compartment" ID [ "{" ID { "," ID } "}" ]
-assignment  = ID "=" NUMBER
+assignment  = ID "=" expression            // passed through, like a rate
+function    = "function" text NL { text NL } "end"
+                                             // an Antimony function, passed through
 
 // ---- Drawing: dropped on export ----
 direction   = "direction" ( "down" | "up" | "left" | "right" )
@@ -122,6 +153,10 @@ style regulations { route: curved }     // all regulation lines
 - A compartment is outlined as one box around its species. If another species
   falls inside that box, the outline is left out with a warning.
 - Output is SVG only. Text widths are estimated for Helvetica/Arial.
+- Drawing is limited to 500 reactions; the layout gets slow well before that
+  (about 30 seconds for 300).
+- The layout suits metabolic pathways. Signaling networks built from binding steps
+  (enzyme complexes formed and broken) come out tangled.
 
 ## Code
 

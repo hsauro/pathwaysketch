@@ -133,6 +133,20 @@ pub fn lex_line(text: &str, line: usize) -> Result<Vec<(Tok, Pos)>, Diag> {
             }
             "{" => braces += 1,
             "}" => braces -= 1,
+            // After `name =` the rest of the line is an expression, passed through.
+            "=" if braces <= 0 && out.len() == 1 && matches!(out[0].0, Tok::Id(_)) => {
+                out.push((Tok::Sym(sym), pos));
+                let rest: String = s[i..].iter().collect();
+                let value = rest.trim().trim_end_matches(';').trim().to_string();
+                if value.is_empty() {
+                    return Err(Diag::new(Pos { line, col: s.len() + 1 }, "expected a value after '='"));
+                }
+                if value.contains(';') {
+                    return Err(Diag::new(pos, "write one assignment per line"));
+                }
+                out.push((Tok::Rest(value), Pos { line, col: i + 1 }));
+                return Ok(out);
+            }
             ";" if braces <= 0 => {
                 let rest: String = s[i..].iter().collect();
                 out.push((Tok::Rest(rest.trim().trim_end_matches(';').trim().to_string()), pos));

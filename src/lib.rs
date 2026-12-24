@@ -4,6 +4,7 @@
 //! -> either `antimony`, or `layout` (a backend-neutral `scene`) -> `svg`.
 
 pub mod antimony;
+pub mod from_antimony;
 pub mod ast;
 pub mod geom;
 pub mod layout;
@@ -44,8 +45,24 @@ pub fn to_antimony(src: &str) -> Result<String, Vec<Diag>> {
     Ok(antimony::export(&compile(src)?))
 }
 
+/// Translate an Antimony model into a script, which can then be edited.
+pub fn antimony_to_script(src: &str, opts: &from_antimony::Options) -> Result<String, Vec<Diag>> {
+    from_antimony::translate(src, opts)
+}
+
+/// Above this the layout takes minutes, and the figure could not be read anyway.
+pub const MAX_DRAWN_REACTIONS: usize = 500;
+
 /// Returns the SVG text and any layout warnings.
 pub fn to_svg(src: &str) -> Result<(String, Vec<String>), Vec<Diag>> {
-    let out = layout::layout(&compile(src)?)?;
+    let model = compile(src)?;
+    if model.reactions.len() > MAX_DRAWN_REACTIONS {
+        let msg = format!(
+            "the pathway has {} reactions; drawing is limited to {MAX_DRAWN_REACTIONS}. Draw a part of it in a smaller script",
+            model.reactions.len()
+        );
+        return Err(vec![Diag::new(ast::Pos { line: 1, col: 1 }, msg)]);
+    }
+    let out = layout::layout(&model)?;
     Ok((svg::render(&out.scene), out.warnings))
 }

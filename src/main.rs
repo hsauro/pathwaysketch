@@ -1,12 +1,22 @@
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-const USAGE: &str = "usage: pathwaysketch INPUT.pds [-o OUTPUT]
+const USAGE: &str = "usage: pathwaysketch INPUT [-o OUTPUT] [options]
 
-Writes INPUT.svg unless -o is given. The output extension picks the format:
+INPUT is a script (.pds) or an Antimony model (.ant, .antimony, or any file
+with --antimony). Writes INPUT.svg unless -o is given. The output extension
+picks the format:
   .svg   figure
   .ant   Antimony model
-An existing output file is replaced.";
+  .pds   script (from Antimony input), to edit and draw later
+An existing output file is replaced.
+
+Options for Antimony input:
+  --antimony          read INPUT as Antimony whatever its extension
+  --cofactors LIST    comma-separated species to draw as cofactors, replacing
+                      the built-in list (ATP, ADP, NAD, NADH, CoA, Pi, H2O, ...);
+                      'none' for no cofactors
+  --ids               label species with their ids, not their display names";
 
 fn same_file(a: &Path, b: &Path) -> bool {
     matches!((a.canonicalize(), b.canonicalize()), (Ok(x), Ok(y)) if x == y)
@@ -15,6 +25,8 @@ fn same_file(a: &Path, b: &Path) -> bool {
 fn run() -> Result<(), String> {
     let mut input: Option<PathBuf> = None;
     let mut output: Option<PathBuf> = None;
+    let mut force_antimony = false;
+    let mut opts = pathwaysketch::from_antimony::Options::default();
     let mut args = std::env::args_os().skip(1);
     while let Some(a) = args.next() {
         match a.to_str() {
@@ -23,6 +35,13 @@ fn run() -> Result<(), String> {
                 return Ok(());
             }
             Some("-o") => output = Some(args.next().ok_or("-o needs a file name")?.into()),
+            Some("--antimony") => force_antimony = true,
+            Some("--ids") => opts.labels = false,
+            Some("--cofactors") => {
+                let list = args.next().and_then(|a| a.into_string().ok()).ok_or("--cofactors needs a list")?;
+                let names = list.split(',').map(|n| n.trim().to_string()).filter(|n| !n.is_empty() && n != "none");
+                opts.cofactors = Some(names.collect());
+            }
             Some(s) if s.starts_with('-') => return Err(format!("unknown option {s}\n{USAGE}")),
             _ if input.is_none() => input = Some(a.into()),
             _ => return Err(format!("only one input file is allowed\n{USAGE}")),
@@ -33,7 +52,20 @@ fn run() -> Result<(), String> {
     if same_file(&input, &output) {
         return Err("the output would replace the input file".into());
     }
-    let src = std::fs::read_to_string(&input).map_err(|e| format!("{}: {e}", input.display()))?;
+    let mut src = std::fs::read_to_string(&input).map_err(|e| format!("{}: {e}", input.display()))?;
+    let ext = |p: &Path| p.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase();
+    let from_antimony = force_antimony || ["ant", "antimony"].contains(&ext(&input).as_str());
+    if from_antimony {
+        let stem = input.file_stem().and_then(|s| s.to_str()).unwrap_or("Imported");
+        opts.name = stem.to_string();
+        opts.source = input.file_name().and_then(|s| s.to_str()).unwrap_or("").to_string();
+        let errs = |errs: Vec<pathwaysketch::Diag>| {
+            errs.iter().map(|e| format!("{}: error: {}", input.display(), e.msg)).collect::<Vec<_>>().join("\n")
+        };
+        src = pathwaysketch::antimony_to_script(&src, &opts).map_err(errs)?;
+    } else if ext(&output) == "pds" {
+        return Err("a .pds output needs Antimony input".into());
+    }
     let diags = |errs: Vec<pathwaysketch::Diag>| {
         errs.iter().map(|e| format!("{}:{e}", input.display())).collect::<Vec<_>>().join("\n")
     };
@@ -46,7 +78,8 @@ fn run() -> Result<(), String> {
             svg
         }
         Some("ant") => pathwaysketch::to_antimony(&src).map_err(diags)?,
-        _ => return Err(format!("{}: the output must end in .svg or .ant", output.display())),
+        Some("pds") => src,
+        _ => return Err(format!("{}: the output must end in .svg, .ant or .pds", output.display())),
     };
     std::fs::write(&output, text).map_err(|e| format!("{}: {e}", output.display()))?;
     println!("wrote {}", output.display());

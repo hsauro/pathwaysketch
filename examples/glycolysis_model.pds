@@ -1,0 +1,39 @@
+// Imported from glycolysis_model.ant by pathwaysketch 0.1.0.
+// Drawn as cofactors, in [...]: ADP, ATP.
+pathway UpperGlycolysisModel
+  HK: $Glucose => G6P [ATP => ADP]; Vhk*Glucose*ATP/(Khk + Glucose)/(1 + G6P/Kig6p)
+  PGI: G6P -> F6P; kf*G6P - kr*F6P
+  PFK: F6P => F16BP [ATP => ADP]; Vpfk*F6P*ATP*(1 + F26BP/Ka)/(Kpfk + F6P)/(1 + ATP/Kiatp)
+  ALD: F16BP -> GAP + DHAP; k_ald*F16BP
+  TPI: DHAP -> GAP; k_tpi*(DHAP - GAP/Keq)
+  GAPout: GAP =>; k_out*GAP
+  ATPase: ADP => ATP; k_regen*ADP
+
+  G6P -| HK
+  F26BP -o PFK
+
+  compartment cytosol { ADP, ATP, DHAP, F16BP, F26BP, F6P, G6P, GAP, Glucose }
+
+  cytosol = 1
+  Vhk = 10
+  Khk = 0.1
+  Kig6p = 0.5
+  kf = 2
+  kr = 1
+  Vpfk = 8
+  Kpfk = 0.2
+  Ka = 0.1
+  Kiatp = 3
+  k_ald = 1
+  k_tpi = 5
+  Keq = 0.05
+  k_out = 1
+  k_regen = 2
+  Glucose = 5
+  ATP = 3
+  ADP = 1
+  F26BP = 0.01
+
+  F16BP is "Fructose 1,6-bisphosphate"
+  cytosol is "Cytosol"
+end

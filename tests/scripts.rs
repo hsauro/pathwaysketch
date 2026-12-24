@@ -250,3 +250,111 @@ fn a_regulation_does_not_leave_along_a_straight_reaction() {
         assert!(!same_side || (e.1 - start[1]).abs() > 5.0, "{s}");
     }
 }
+
+#[test]
+fn expressions_and_functions_pass_through_to_antimony() {
+    let src = wrap("R: A => B; mm(A, Vm, Km)\nVm = 2*k\nk = 1e-3\nfunction mm(S, V, K)\n  V*S/(K + S)\nend");
+    let ant = to_antimony(&src).unwrap();
+    assert!(ant.starts_with("function mm(S, V, K)\n  V*S/(K + S)\nend\n\nmodel T\n"), "{ant}");
+    assert!(ant.contains("  Vm = 2*k;\n  k = 1e-3;\n"), "{ant}");
+    let errs = to_svg("pathway T\nR: A => B\nfunction f(x)\n  x\n").unwrap_err();
+    assert!(errs[0].to_string().contains("3:1: error: missing 'end' for this function"), "{errs:?}");
+    assert!(errors("R: A => B\nk =").contains("expected a value after '='"));
+}
+
+mod import {
+    use pathwaysketch::{antimony_to_script, from_antimony::Options, to_antimony};
+
+    fn script(ant: &str) -> String {
+        antimony_to_script(ant, &Options::default()).unwrap()
+    }
+
+    #[test]
+    fn cofactors_go_in_brackets_unless_a_side_would_be_empty() {
+        let s = script("model m\n HK: Glc + ATP => G6P + ADP; k*Glc\n ATPase: ATP => ADP + Pi;\n PFK: F6P + atp_c => FBP + adp_c;\nend");
+        assert!(s.contains("  HK: Glc => G6P [ATP => ADP]; k*Glc\n"), "{s}");
+        // Every species is a cofactor here, so all stay in the main flow.
+        assert!(s.contains("  ATPase: ATP => ADP + Pi\n"), "{s}");
+        assert!(s.contains("  PFK: F6P => FBP [atp_c => adp_c]\n"), "{s}");
+        let own = Options { cofactors: Some(vec!["Glc".into()]), ..Options::default() };
+        let s = antimony_to_script("model m\n HK: Glc + ATP => G6P + ADP;\nend", &own).unwrap();
+        assert!(s.contains("  HK: ATP => G6P + ADP [Glc =>]\n"), "{s}");
+    }
+
+    #[test]
+    fn statements_are_carried_over_or_kept_as_comments() {
+        let ant = r#"
+function f(x)
+  2*x
+end
+model other()
+  K: X -> Y;
+end
+model *main()
+  compartment cell = 2;
+  species A in cell, $B in cell, C in cell, Lonely in cell;
+  J0: A -> 2 C; f(k)*A   // a comment
+  B => A; k*B; k = 0.5
+  I -| J0;
+  U -( J0;
+  E1: at (time > 1): k = 2;
+  X := k*2;
+  A = 10;
+  A is "Alpha";
+  A.sboTerm = 247;
+  A identity "http://example.org";
+  unit volume = 1e-3 litre;
+  main.notes = ```
+    Notes over
+    several lines: author=B.E.Shapiro
+  ```
+end
+"#;
+        let s = script(ant);
+        for want in [
+            "pathway main\n",
+            "function f(x)",
+            "  J0: A -> 2 C; f(k)*A\n",
+            "  _J0: $B => A; k*B\n",
+            "  I -| J0\n",
+            "  compartment cell { A, B, C }\n",
+            "  cell = 2\n  k = 0.5\n  A = 10\n",
+            "  A is \"Alpha\"\n",
+            "//   U -( J0",
+            "//   Lonely",
+            "//   E1: at (time > 1): k = 2",
+            "//   X := k*2",
+            "// 4 annotation statements",
+        ] {
+            assert!(s.contains(want), "missing {want:?} in\n{s}");
+        }
+        assert!(!s.contains("Shapiro") && !s.contains("K: X"), "{s}");
+        // Antimony counts anonymous reactions and interactions together.
+        let s = script("model m\n I -| X;\n A -> B;\n X: C -> D;\nend");
+        assert!(s.contains("  _J1: A -> B\n"), "{s}");
+        // And the script exports again.
+        assert!(to_antimony(&script(ant)).unwrap().contains("J0: A -> 2 C; f(k)*A;"));
+    }
+
+    #[test]
+    fn rate_law_species_are_suggested_as_regulators() {
+        let s = script("model m\n J1: A => B; k*A*E/(1 + I);\n J2: E => ;\n J3: I => ;\nend");
+        assert!(s.contains("//   E -o J1\n//   I -o J1\n") || s.contains("  //   E -o J1\n  //   I -o J1\n"), "{s}");
+    }
+
+    #[test]
+    fn reactions_keep_their_ids_and_huge_models_are_not_drawn() {
+        let s = script("model m\n J: A => B;\n J is \"a long reaction name\";\n A is \"Alpha\";\nend");
+        assert!(s.contains("A is \"Alpha\"") && !s.contains("long reaction"), "{s}");
+        let big: String = (0..501).map(|i| format!(" R{i}: S{i} => S{};\n", i + 1)).collect();
+        let s = script(&format!("model m\n{big}end"));
+        let err = pathwaysketch::to_svg(&s).unwrap_err();
+        assert!(err[0].msg.contains("501 reactions"), "{err:?}");
+        assert!(to_antimony(&s).is_ok());
+    }
+
+    #[test]
+    fn models_without_reactions_are_refused() {
+        assert!(antimony_to_script("model m\n x = 1;\nend", &Options::default()).is_err());
+    }
+}

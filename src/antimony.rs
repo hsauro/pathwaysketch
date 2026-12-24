@@ -46,5 +46,6 @@ pub fn export(m: &Model) -> String {
         .filter(|s| !s.is_empty())
         .map(|s| s.iter().map(|l| format!("  {l}\n")).collect())
         .collect();
-    format!("model {}\n{}end\n", m.name, body.join("\n"))
+    let functions: String = m.functions.iter().map(|f| format!("{f}\n\n")).collect();
+    format!("{functions}model {}\n{}end\n", m.name, body.join("\n"))
 }

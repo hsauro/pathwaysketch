@@ -149,6 +149,8 @@ pub struct Model {
     pub regulations: Vec<Regulation>,
     pub compartments: Vec<String>,
     pub assigns: Vec<(String, String)>,
+    /// Antimony function definitions, as written.
+    pub functions: Vec<String>,
     /// Labels set with `is`, in source order.
     pub labels: Vec<(String, String)>,
     pub direction: Direction,
@@ -378,6 +380,7 @@ impl Model {
         for s in &script.stmts {
             match s {
                 Stmt::Reaction(_) | Stmt::Regulation { .. } => {}
+                Stmt::Function { text } => b.m.functions.push(text.clone()),
                 Stmt::Label { name, text } => {
                     if !labeled.insert(name.text.clone()) {
                         b.err(name.pos, format!("'{}' already has a label", name.text));
@@ -409,7 +412,7 @@ impl Model {
                     if !assigned.insert(name.text.clone()) {
                         b.err(name.pos, format!("'{}' is assigned twice", name.text));
                     }
-                    b.m.assigns.push((name.text.clone(), value.text.clone()));
+                    b.m.assigns.push((name.text.clone(), value.clone()));
                 }
                 Stmt::Direction { pos, dir } => {
                     if seen_dir {
