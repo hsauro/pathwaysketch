@@ -998,7 +998,6 @@ fn straight_route(
     first: f64,
     one_side: bool,
     via: Option<model::Side>,
-    end_at: Option<f64>,
     stop: f64,
     world: &World,
 ) -> (Vec<P>, f64, bool) {
@@ -1010,13 +1009,7 @@ fn straight_route(
     for (k, &side) in sides.iter().enumerate() {
         let n = snap(at.d.normal() * side);
         let along = p(n.y.abs(), n.x.abs());
-        // Where the line may end beside the middle of the reaction, unless its
-        // place was given (see `spread`).
-        let slides = match end_at {
-            Some(at) => vec![at],
-            None => vec![0.0, -12.0, 12.0],
-        };
-        for (i, slide) in slides.into_iter().enumerate() {
+        for (i, slide) in [0.0, -12.0, 12.0].into_iter().enumerate() {
             let end = at.j + along * slide;
             let v = r.c - end;
             let (out, level) = (v.dot(n), v.dot(along));
@@ -1328,6 +1321,12 @@ fn place_cofactors(
     let mut sides = vec![0.0; m.reactions.len()];
     for (ri, &Junction { j, d, outward }) in junctions.iter().enumerate() {
         let spread = reaction_style(m, ri).spread.unwrap_or(24.0);
+        // Points along this reaction's own lines, for joining wider cofactor arcs to it.
+        let main_points: Vec<P> = edges
+            .iter()
+            .filter(|e| e.rxn == ri && e.regulation.is_none())
+            .flat_map(|e| e.path.iter().flat_map(|c| (0..=60).map(move |k| c.at(k as f64 / 60.0))))
+            .collect();
         let mine: Vec<&Cofactor> = cofactors.iter().filter(|c| c.rxn == ri).collect();
         if mine.is_empty() {
             continue;
@@ -1374,10 +1373,20 @@ fn place_cofactors(
             }
             let r = node.rect;
             let sign = if c.input { -1.0 } else { 1.0 };
-            let v = r.c - j;
-            let n = d.normal() * d.normal().dot(v).signum();
-            let start = j + d * (sign * f64::min(v.len() * 0.5, 30.0));
-            let curve = Cubic(r.c, r.c - n * (v.dot(n) * 0.5), start, j).leave_rect(r.grow(2.0));
+            // With `spread`, the arcs join the reaction on either side of its middle
+            // (input before, output after), which leaves the middle free.
+            let shift = (spread - 24.0).max(0.0) * 0.6;
+            let attach = if shift == 0.0 {
+                j
+            } else {
+                let want = j + d * (sign * shift);
+                let near = |q: &P| (*q - want).len();
+                main_points.iter().copied().min_by(|a, b| near(a).total_cmp(&near(b))).unwrap_or(want)
+            };
+            let v = r.c - attach;
+            let n = d.normal() * d.normal().dot(r.c - j).signum();
+            let start = attach + d * (sign * f64::min(v.len() * 0.5, 30.0));
+            let curve = Cubic(r.c, r.c - n * (v.dot(n) * 0.5), start, attach).leave_rect(r.grow(2.0));
             world.add_curve(&curve);
             edges.push(if c.input {
                 Edge { path: vec![curve], regulation: None, rxn: ri, tail, head: Tip::None }
@@ -1412,26 +1421,6 @@ fn place_regulators(
             is || (g.activates && other_row)
         })
         .collect();
-    // With `spread`, the lines from species in the pathway that regulate one
-    // reaction end at evenly spaced points across the middle, in the order of
-    // where they come from.
-    let mut end_slot: Vec<Option<f64>> = vec![None; m.regulations.len()];
-    for (ri, junction) in junctions.iter().enumerate() {
-        let Some(spread) = reaction_style(m, ri).spread else { continue };
-        let mut mine: Vec<(usize, f64)> = (0..m.regulations.len())
-            .filter(|g| m.regulations[*g].rxn == ri && m.species[m.regulations[*g].sp].main)
-            .map(|g| (g, (nodes[regulators[g]].rect.c - junction.j).dot(junction.d)))
-            .collect();
-        if mine.len() < 2 {
-            continue;
-        }
-        mine.sort_by(|a, b| a.1.total_cmp(&b.1));
-        let reach = (spread - 14.0).max(8.0) * 0.6;
-        let k = mine.len() as f64 - 1.0;
-        for (i, (g, _)) in mine.into_iter().enumerate() {
-            end_slot[g] = Some(-reach + 2.0 * reach * i as f64 / k);
-        }
-    }
     // Fixed copies first, then free copies, then species in the main flow.
     let mut order: Vec<usize> = (0..regulators.len()).collect();
     order.sort_by_key(|g| (m.species[m.regulations[*g].sp].main, !nodes[regulators[*g]].placed));
@@ -1483,14 +1472,13 @@ fn place_regulators(
         // direct too, unless a routed line would cross clearly less.
         // The routed line is worked out only when it is needed: it is the slow part.
         let mut routed = None;
-        let end_at = end_slot[g];
-        let route_it = || straight_route(r, node, &junctions[reg.rxn], first, paired(m, reg.rxn), via, end_at, stop, world);
+        let route_it = || straight_route(r, node, &junctions[reg.rxn], first, paired(m, reg.rxn), via, stop, world);
         // `via` asks for a routed line; `route: direct` for a straight one.
         let direct = !m.species[reg.sp].main
             || route == Some(model::Route::Direct)
             || (is_signal[g] && route.is_none() && via.is_none() && {
                 let n = d.normal() * if v.dot(d.normal()) < 0.0 { -1.0 } else { 1.0 };
-                let slide = end_at.unwrap_or((v.dot(d) * 0.35).clamp(-13.0, 13.0));
+                let slide = (v.dot(d) * 0.35).clamp(-13.0, 13.0);
                 let line = Cubic::line(r.c, j + n * stop + d * slide).leave_rect(r.grow(2.0));
                 let cost = world.curve_cost(&line, &[node]);
                 cost < 6.0 || {
@@ -1516,7 +1504,7 @@ fn place_regulators(
             rounded(&pts)
         } else if direct {
             let n = d.normal() * if v.dot(d.normal()) < 0.0 { -1.0 } else { 1.0 };
-            let slide = end_slot[g].unwrap_or((v.dot(d) * 0.35).clamp(-13.0, 13.0));
+            let slide = (v.dot(d) * 0.35).clamp(-13.0, 13.0);
             vec![Cubic::line(r.c, j + n * stop + d * slide)]
         } else {
             let lateral = v.dot(d.normal());
