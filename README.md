@@ -71,6 +71,23 @@ complete document that compiles on its own).
   random key, so other web pages cannot use it. Stop it with Ctrl+C.
 - `--no-browser` prints the address without opening a browser.
 
+## Desktop app
+
+The editor is also a desktop application with its own window (no browser):
+
+```
+cargo build -p pathwaysketch-desktop --release
+target\release\pathwaysketch-desktop examples\mapk_cascade.pds
+```
+
+It has everything the browser editor has: the script with line numbers and errors
+you can click, the live figure (drag to move, Ctrl+wheel to zoom), New, Open
+Sketch, Save and Save As, the exports (including PDF with LaTeX) and Copy TikZ,
+Import Antimony, the examples, and links to the manual. It asks before unsaved
+changes are lost. It is built with [egui](https://github.com/emilk/egui) as a
+separate crate (`desktop/`), so the library and command-line program keep no
+outside dependencies, and it runs on Windows, macOS and Linux.
+
 ## Web version
 
 The same editor also runs entirely in a web browser, with the drawing engine

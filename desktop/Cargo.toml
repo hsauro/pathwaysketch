@@ -1,0 +1,15 @@
+[package]
+name = "pathwaysketch-desktop"
+version = "0.1.0"
+edition = "2021"
+description = "PathwaySketch editor as a desktop application (egui)"
+license = "MIT"
+
+[[bin]]
+name = "pathwaysketch-desktop"
+path = "src/main.rs"
+
+[dependencies]
+eframe = "0.38.1"
+pathwaysketch = { path = ".." }
+rfd = "0.18.0"

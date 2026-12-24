@@ -162,6 +162,22 @@ const NAMED: &[(&str, &str)] = &[
     ("yellowgreen", ".604,.804,.196"),
 ];
 
+/// A color as used in a scene ("#RRGGBB" or an SVG color name) as 0-255 RGB,
+/// or None for "none" or an unknown name.
+pub fn rgb(color: &str) -> Option<[u8; 3]> {
+    let c = color.to_ascii_lowercase();
+    if let Some(hex) = c.strip_prefix('#') {
+        let v = u32::from_str_radix(hex, 16).ok()?;
+        return (hex.len() == 6).then(|| [(v >> 16) as u8, (v >> 8) as u8, v as u8]);
+    }
+    let (_, frac) = NAMED.iter().find(|(name, _)| *name == c)?;
+    let mut out = [0u8; 3];
+    for (o, f) in out.iter_mut().zip(frac.split(',')) {
+        *o = (f.parse::<f64>().ok()? * 255.0).round() as u8;
+    }
+    Some(out)
+}
+
 /// Two decimals, without trailing zeros.
 fn n(v: f64) -> String {
     let s = format!("{v:.2}");

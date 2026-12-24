@@ -14,3 +14,8 @@ name = "pathwaysketch"
 path = "src/main.rs"
 
 [dependencies]
+
+# The desktop app is a separate crate, so the library, command-line program and
+# web version keep no outside dependencies.
+[workspace]
+members = ["desktop"]
