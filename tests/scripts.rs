@@ -375,3 +375,24 @@ fn tikz_output() {
     let (doc, _) = pathwaysketch::to_tikz(&src, true).unwrap();
     assert!(doc.starts_with("\\documentclass[tikz, border=4pt]{standalone}") && doc.contains(&pic));
 }
+
+#[test]
+fn pdf_needs_latex_and_says_so() {
+    let (svg, _) = to_svg(UPPER).unwrap();
+    assert!(!svg.is_empty());
+    let tex = pathwaysketch::to_tikz(UPPER, true).unwrap().0;
+    let err = pathwaysketch::pdf::compile(&tex, "no-such-latex-program").unwrap_err();
+    assert!(err.contains("PDF output needs LaTeX, but 'no-such-latex-program' was not found"), "{err}");
+    assert!(err.contains("write .svg instead") && err.contains("PATHWAYSKETCH_LATEX"), "{err}");
+}
+
+/// Only where LaTeX is installed.
+#[test]
+fn pdf_is_made_when_latex_is_installed() {
+    let tex = pathwaysketch::to_tikz(UPPER, true).unwrap().0;
+    match pathwaysketch::pdf::compile(&tex, pathwaysketch::pdf::DEFAULT_LATEX) {
+        Ok(bytes) => assert!(bytes.starts_with(b"%PDF"), "not a PDF"),
+        Err(e) if e.contains("was not found") => eprintln!("skipped: {e}"),
+        Err(e) => panic!("{e}"),
+    }
+}

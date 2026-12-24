@@ -11,6 +11,7 @@ pub mod layout;
 pub mod lexer;
 pub mod model;
 pub mod parser;
+pub mod pdf;
 pub mod scene;
 pub mod svg;
 pub mod tikz;
@@ -71,6 +72,14 @@ pub fn draw(src: &str) -> Result<layout::Output, Vec<Diag>> {
 pub fn to_svg(src: &str) -> Result<(String, Vec<String>), Vec<Diag>> {
     let out = draw(src)?;
     Ok((svg::render(&out.scene), out.warnings))
+}
+
+/// Returns PDF bytes and any layout warnings. Runs pdflatex (or the program in
+/// PATHWAYSKETCH_LATEX), so LaTeX must be installed; the error says so if not.
+pub fn to_pdf(src: &str) -> Result<(Vec<u8>, Vec<String>), String> {
+    let out = draw(src).map_err(|errs| errs.iter().map(|e| e.to_string()).collect::<Vec<_>>().join("\n"))?;
+    let bytes = pdf::compile(&tikz::document(&out.scene), &pdf::latex_program())?;
+    Ok((bytes, out.warnings))
 }
 
 /// Returns TikZ and any layout warnings: a standalone document, or only the

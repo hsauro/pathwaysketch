@@ -9,6 +9,8 @@ picks the format:
   .svg   figure
   .tikz  TikZ picture, for \\input in a LaTeX document that loads tikz
   .tex   LaTeX document with the TikZ picture; compiles alone with pdflatex
+  .pdf   PDF, made by running pdflatex: needs LaTeX (TeX Live or MiKTeX).
+         Without LaTeX, write .svg, or .tex to compile elsewhere.
   .ant   Antimony model
   .pds   script (from Antimony input), to edit and draw later
 An existing output file is replaced.
@@ -71,23 +73,38 @@ fn run() -> Result<(), String> {
     let diags = |errs: Vec<pathwaysketch::Diag>| {
         errs.iter().map(|e| format!("{}:{e}", input.display())).collect::<Vec<_>>().join("\n")
     };
-    let text = match output.extension().and_then(|e| e.to_str()) {
+    let warn = |warnings: Vec<String>| {
+        for w in warnings {
+            eprintln!("{}: warning: {w}", input.display());
+        }
+    };
+    let bytes: Vec<u8> = match output.extension().and_then(|e| e.to_str()) {
+        Some("pdf") => {
+            // Diagnostics already carry line:col; add the file name in front.
+            let (bytes, warnings) = pathwaysketch::to_pdf(&src).map_err(|e| {
+                if e.contains(": error: ") {
+                    e.lines().map(|l| format!("{}:{l}", input.display())).collect::<Vec<_>>().join("\n")
+                } else {
+                    e
+                }
+            })?;
+            warn(warnings);
+            bytes
+        }
         Some(kind @ ("svg" | "tikz" | "tex")) => {
             let (text, warnings) = match kind {
                 "svg" => pathwaysketch::to_svg(&src),
                 k => pathwaysketch::to_tikz(&src, k == "tex"),
             }
             .map_err(diags)?;
-            for w in warnings {
-                eprintln!("{}: warning: {w}", input.display());
-            }
-            text
+            warn(warnings);
+            text.into_bytes()
         }
-        Some("ant") => pathwaysketch::to_antimony(&src).map_err(diags)?,
-        Some("pds") => src,
-        _ => return Err(format!("{}: the output must end in .svg, .tikz, .tex, .ant or .pds", output.display())),
+        Some("ant") => pathwaysketch::to_antimony(&src).map_err(diags)?.into_bytes(),
+        Some("pds") => src.into_bytes(),
+        _ => return Err(format!("{}: the output must end in .svg, .pdf, .tikz, .tex, .ant or .pds", output.display())),
     };
-    std::fs::write(&output, text).map_err(|e| format!("{}: {e}", output.display()))?;
+    std::fs::write(&output, bytes).map_err(|e| format!("{}: {e}", output.display()))?;
     println!("wrote {}", output.display());
     Ok(())
 }

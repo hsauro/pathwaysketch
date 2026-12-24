@@ -22,12 +22,20 @@ target\release\pathwaysketch examples\upper_glycolysis.pds -o glyc.svg
 target\release\pathwaysketch examples\upper_glycolysis.pds -o glyc.ant  (Antimony)
 target\release\pathwaysketch examples\upper_glycolysis.pds -o glyc.tikz (TikZ picture)
 target\release\pathwaysketch examples\upper_glycolysis.pds -o glyc.tex  (LaTeX document)
+target\release\pathwaysketch examples\upper_glycolysis.pds -o glyc.pdf  (PDF, needs LaTeX)
 ```
 
 The output extension picks the format. A `.tikz` file is a `tikzpicture` to
 `\input` in a document that loads `tikz`; its text uses the document's sans-serif
 font. A `.tex` file is a complete document that compiles with `pdflatex`, using
 Helvetica to match the layout's text widths.
+
+**PDF output needs LaTeX.** A `.pdf` is made by running `pdflatex` on the `.tex`
+document, so TeX Live or MiKTeX must be installed, with the `tikz`, `standalone`
+and `helvet` packages (all part of a normal installation). Without LaTeX the
+program stops with a message saying so; write `.svg` instead, or `.tex` to compile
+on another computer. If `pdflatex` is installed but not on the PATH, set the
+environment variable `PATHWAYSKETCH_LATEX` to its full path.
 
 An existing output file is replaced. Errors are reported as `file:line:column`.
 
