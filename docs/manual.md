@@ -608,7 +608,7 @@ the left and the figure on the right. The figure is redrawn as you type.
 - **Export** downloads SVG, PDF, TikZ picture or TikZ document, and **Save Antimony**
   downloads the model as an Antimony file.
   **Copy TikZ** copies the TikZ picture to the clipboard.
-- **Open** loads a script (`.pds`) into the editor, and **Import Antimony** turns
+- **Open Sketch** loads a script (`.pds`) into the editor, and **Import Antimony** turns
   an Antimony file into a script. Save still writes the file the editor was
   started with, which is shown at the top.
 - **Examples** loads one of the example scripts, and **Help** shows a short
