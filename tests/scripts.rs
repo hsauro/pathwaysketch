@@ -468,3 +468,28 @@ mod editor {
         assert!(!scratch("never.pds").exists());
     }
 }
+
+#[test]
+fn compartments_enclose_their_reaction_labels() {
+    use pathwaysketch::scene::{text_width, Shape};
+    let src = std::fs::read_to_string("examples/glycolysis_model.pds").unwrap();
+    for src in [src.as_str(), UPPER] {
+        let scene = pathwaysketch::draw(src).unwrap().scene;
+        let outline = scene
+            .shapes
+            .iter()
+            .find_map(|s| match s {
+                Shape::Box { rect, dashed: true, .. } => Some(*rect),
+                _ => None,
+            })
+            .expect("a compartment outline");
+        for s in &scene.shapes {
+            if let Shape::Text { c, text, size, .. } = s {
+                let hw = text_width(text, *size) / 2.0;
+                let inside = c.x - hw >= outline.c.x - outline.hw && c.x + hw <= outline.c.x + outline.hw
+                    && c.y - size / 2.0 >= outline.c.y - outline.hh && c.y + size / 2.0 <= outline.c.y + outline.hh;
+                assert!(inside, "'{text}' sticks out of the compartment");
+            }
+        }
+    }
+}

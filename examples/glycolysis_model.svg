@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="384.07" height="787.6" viewBox="-54.79 -54 384.07 787.6" font-family="Helvetica, Arial, sans-serif">
-  <rect x="-34.79" y="-34" width="340.31" height="747.6" rx="14" fill="#FAFAFA" stroke="#AAAAAA" stroke-width="1.2" stroke-dasharray="6 4"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="402.07" height="787.6" viewBox="-54.79 -54 402.07 787.6" font-family="Helvetica, Arial, sans-serif">
+  <rect x="-34.79" y="-34" width="362.07" height="747.6" rx="14" fill="#FAFAFA" stroke="#AAAAAA" stroke-width="1.2" stroke-dasharray="6 4"/>
   <text x="-2.78" y="-15.8" font-size="12" text-anchor="middle" fill="#888888">Cytosol</text>
   <path d="M86.95 31.6 L86.95 72.6" fill="none" stroke="#333333" stroke-width="1.4"/>
   <path d="M86.95 72.6 L86.95 107.44" fill="none" stroke="#333333" stroke-width="1.4"/>

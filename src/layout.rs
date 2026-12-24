@@ -1032,7 +1032,16 @@ fn place_regulators(
 }
 
 /// Step 4c: reaction names and stoichiometries go wherever there is room left.
-fn draw_labels(m: &Model, nodes: &[Node], junctions: &[Junction], cof_side: &[f64], world: &mut World, scene: &mut Scene) {
+/// Also returns each label's box with its reaction, so compartments can enclose them.
+fn draw_labels(
+    m: &Model,
+    nodes: &[Node],
+    junctions: &[Junction],
+    cof_side: &[f64],
+    world: &mut World,
+    scene: &mut Scene,
+) -> Vec<(usize, Rect)> {
+    let mut boxes = Vec::new();
     for (ri, r) in m.reactions.iter().enumerate() {
         let Junction { j, d, .. } = junctions[ri];
         let size = reaction_style(m, ri).font.unwrap_or(11.0);
@@ -1052,6 +1061,7 @@ fn draw_labels(m: &Model, nodes: &[Node], junctions: &[Junction], cof_side: &[f6
         }
         let rect = best(options);
         world.rects.push((NO_NODE, rect));
+        boxes.push((ri, rect));
         scene.shapes.push(Shape::Text {
             c: rect.c,
             text: r.label.clone(),
@@ -1070,6 +1080,7 @@ fn draw_labels(m: &Model, nodes: &[Node], junctions: &[Junction], cof_side: &[f6
                 (rect, world.rect_cost(rect) + i as f64 * 0.1)
             }));
             world.rects.push((NO_NODE, rect));
+            boxes.push((ri, rect));
             scene.shapes.push(Shape::Text {
                 c: rect.c,
                 text: s.clone(),
@@ -1079,6 +1090,7 @@ fn draw_labels(m: &Model, nodes: &[Node], junctions: &[Junction], cof_side: &[f6
             });
         }
     }
+    boxes
 }
 
 pub fn layout(m: &Model) -> Result<Output, Vec<Diag>> {
@@ -1130,13 +1142,16 @@ pub fn layout(m: &Model) -> Result<Output, Vec<Diag>> {
 
     let mut scene = Scene::default();
     let mut warnings = Vec::new();
-    draw_compartments(m, &nodes, &edges, &mut scene, &mut warnings);
+    // Labels are placed first so that compartments can enclose them, but drawn last.
+    let mut labels = Scene::default();
+    let label_boxes = draw_labels(m, &nodes, &junctions, &cof_side, &mut world, &mut labels);
+    draw_compartments(m, &nodes, &edges, &label_boxes, &mut scene, &mut warnings);
     for e in &edges {
         let st = if e.regulation { regulation_style(m, e.rxn) } else { reaction_style(m, e.rxn) };
         draw_edge(e, st.stroke.as_deref().unwrap_or(INK), st.width.unwrap_or(1.4), &mut scene);
     }
     nodes.iter().filter(|n| n.placed).for_each(|n| draw_node(n, &mut scene));
-    draw_labels(m, &nodes, &junctions, &cof_side, &mut world, &mut scene);
+    scene.shapes.extend(labels.shapes);
 
     // Say so when something could not be kept apart.
     let placed: Vec<&Node> = nodes.iter().filter(|n| n.placed).collect();
@@ -1152,7 +1167,14 @@ pub fn layout(m: &Model) -> Result<Output, Vec<Diag>> {
     Ok(Output { scene, warnings })
 }
 
-fn draw_compartments(m: &Model, nodes: &[Node], edges: &[Edge], scene: &mut Scene, warnings: &mut Vec<String>) {
+fn draw_compartments(
+    m: &Model,
+    nodes: &[Node],
+    edges: &[Edge],
+    label_boxes: &[(usize, Rect)],
+    scene: &mut Scene,
+    warnings: &mut Vec<String>,
+) {
     for (ci, name) in m.compartments.iter().enumerate() {
         let inside = |s: usize| m.species[s].compartment == Some(ci);
         // A throwaway scene, only to measure what the outline must enclose.
@@ -1163,13 +1185,16 @@ fn draw_compartments(m: &Model, nodes: &[Node], edges: &[Edge], scene: &mut Scen
         if part.shapes.is_empty() {
             continue;
         }
-        // Curves count too, when every species of the reaction is inside.
-        for e in edges {
-            let r = &m.reactions[e.rxn];
-            let all = [&r.reactants, &r.products, &r.cof_in, &r.cof_out];
-            if all.into_iter().flatten().all(|q| inside(q.sp)) {
-                part.shapes.push(Shape::Curve { curve: e.path.clone(), stroke: String::new(), width: 0.0 });
-            }
+        // Curves and labels count too, when every species of the reaction is inside.
+        let enclosed = |ri: usize| {
+            let r = &m.reactions[ri];
+            [&r.reactants, &r.products, &r.cof_in, &r.cof_out].into_iter().flatten().all(|q| inside(q.sp))
+        };
+        for e in edges.iter().filter(|e| enclosed(e.rxn)) {
+            part.shapes.push(Shape::Curve { curve: e.path.clone(), stroke: String::new(), width: 0.0 });
+        }
+        for (_, rect) in label_boxes.iter().filter(|(ri, _)| enclosed(*ri)) {
+            part.shapes.push(Shape::Ellipse { rect: *rect, fill: String::new(), stroke: String::new(), width: 0.0 });
         }
         let (lo, hi) = part.bounds();
         let (pad, head) = (18.0, 16.0);
