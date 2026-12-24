@@ -39,6 +39,23 @@ environment variable `PATHWAYSKETCH_LATEX` to its full path.
 
 An existing output file is replaced. Errors are reported as `file:line:column`.
 
+## Editor
+
+```
+pathwaysketch edit glycolysis.pds
+```
+
+opens an editor in your browser: the script on the left, the figure on the right,
+redrawn as you type. Errors are listed under the script; click one to go to its
+line. Save (Ctrl+S) writes the file. The page can also export SVG, PDF, TikZ,
+LaTeX and Antimony, import an Antimony model, and load the examples.
+
+- A file that does not exist yet is created when you first save.
+- `pathwaysketch edit model.ant` imports the model into `model.pds` and edits that.
+- The editor runs on this computer only (127.0.0.1). The address it prints holds a
+  random key, so other web pages cannot use it. Stop it with Ctrl+C.
+- `--no-browser` prints the address without opening a browser.
+
 ## Antimony import
 
 An Antimony model (`.ant`, `.antimony`, or any file with `--antimony`) can be drawn

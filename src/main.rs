@@ -2,6 +2,12 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 const USAGE: &str = "usage: pathwaysketch INPUT [-o OUTPUT] [options]
+       pathwaysketch edit [FILE] [--no-browser]
+
+edit opens an editor in the browser, with the script beside a live figure.
+FILE is a script (.pds), created when first saved if it does not exist; the
+default is untitled.pds. An Antimony FILE (.ant) is imported into a new script
+with the same name and the .pds extension.
 
 INPUT is a script (.pds) or an Antimony model (.ant, .antimony, or any file
 with --antimony). Writes INPUT.svg unless -o is given. The output extension
@@ -26,7 +32,56 @@ fn same_file(a: &Path, b: &Path) -> bool {
     matches!((a.canonicalize(), b.canonicalize()), (Ok(x), Ok(y)) if x == y)
 }
 
+/// `pathwaysketch edit [FILE] [--no-browser]`
+fn edit(args: Vec<std::ffi::OsString>) -> Result<(), String> {
+    let mut file: Option<PathBuf> = None;
+    let mut browser = true;
+    for a in args {
+        match a.to_str() {
+            Some("--no-browser") => browser = false,
+            Some(s) if s.starts_with('-') => return Err(format!("unknown option {s}\n{USAGE}")),
+            _ if file.is_none() => file = Some(a.into()),
+            _ => return Err(format!("edit takes one file\n{USAGE}")),
+        }
+    }
+    let file = file.unwrap_or_else(|| PathBuf::from("untitled.pds"));
+    let ext = file.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase();
+    let (path, initial) = if ext == "ant" || ext == "antimony" {
+        let script = file.with_extension("pds");
+        if script.exists() {
+            return Err(format!(
+                "{} already exists, so the import would replace it. Edit it directly, or move it first.",
+                script.display()
+            ));
+        }
+        let src = std::fs::read_to_string(&file).map_err(|e| format!("{}: {e}", file.display()))?;
+        let opts = pathwaysketch::from_antimony::Options {
+            name: file.file_stem().and_then(|s| s.to_str()).unwrap_or("Imported").to_string(),
+            source: file.file_name().and_then(|s| s.to_str()).unwrap_or("").to_string(),
+            ..Default::default()
+        };
+        let text = pathwaysketch::antimony_to_script(&src, &opts).map_err(|errs| {
+            errs.iter().map(|e| format!("{}: error: {}", file.display(), e.msg)).collect::<Vec<_>>().join("\n")
+        })?;
+        println!("Imported {}; Save writes {}", file.display(), script.display());
+        (script, text)
+    } else {
+        if file.is_dir() {
+            return Err(format!("{} is a folder; give a file name", file.display()));
+        }
+        if !file.exists() {
+            println!("{} does not exist yet; it is created when you save", file.display());
+        }
+        (file, pathwaysketch::editor::STARTER.to_string())
+    };
+    pathwaysketch::editor::run(pathwaysketch::editor::Editor::new(path, initial), browser)
+}
+
 fn run() -> Result<(), String> {
+    let all: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
+    if all.first().and_then(|a| a.to_str()) == Some("edit") {
+        return edit(all[1..].to_vec());
+    }
     let mut input: Option<PathBuf> = None;
     let mut output: Option<PathBuf> = None;
     let mut force_antimony = false;

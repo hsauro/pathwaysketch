@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PathwaySketch</title>
+<style>
+  :root { --line: #d8dde3; --ink: #222; --muted: #667; --accent: #2b6cb0; --bad: #c0392b; --warn: #b7791f; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink);
+         display: flex; flex-direction: column; background: #f4f6f8; }
+  header { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #fff;
+           border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header .name { font-weight: 600; margin-right: 6px; }
+  header .file { cursor: default; color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  header .dirty { color: var(--warn); font-weight: 700; visibility: hidden; }
+  header .dirty.on { visibility: visible; }
+  header .spacer { flex: 1; }
+  button, select, label.button { font: inherit; padding: 3px 10px; border: 1px solid var(--line); border-radius: 5px;
+           background: #fff; color: var(--ink); cursor: pointer; }
+  button:hover, select:hover, label.button:hover { border-color: #aab4be; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .group { display: flex; gap: 4px; align-items: center; }
+  .group > span { color: var(--muted); font-size: 12px; margin-right: 2px; }
+  main { flex: 1; display: flex; min-height: 0; }
+  #left { width: 44%; min-width: 260px; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #fff; }
+  #divider { width: 6px; cursor: col-resize; background: #eef1f4; }
+  #divider:hover { background: #d8dde3; }
+  #editor { flex: 1; display: flex; min-height: 0; position: relative; }
+  #gutter { padding: 8px 6px 8px 0; min-width: 44px; text-align: right; color: #9aa5b1; background: #f8f9fa;
+            font: 13px/20px ui-monospace, Consolas, monospace; overflow: hidden; user-select: none; border-right: 1px solid #eef0f2; }
+  #gutter div.bad { color: #fff; background: var(--bad); border-radius: 0 3px 3px 0; }
+  #source { flex: 1; border: 0; outline: 0; resize: none; padding: 8px 10px; white-space: pre; overflow: auto;
+            font: 13px/20px ui-monospace, Consolas, monospace; color: var(--ink); tab-size: 2; }
+  #messages { max-height: 32%; overflow: auto; border-top: 1px solid var(--line); font-size: 13px; }
+  #messages:empty { display: none; }
+  #messages div { padding: 4px 10px; border-bottom: 1px solid #f0f2f4; cursor: default; white-space: pre-wrap; }
+  #messages div.error { color: var(--bad); cursor: pointer; }
+  #messages div.error:hover { background: #fdf1ef; }
+  #messages div.warning { color: var(--warn); }
+  #messages div.info { color: var(--muted); }
+  #right { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #toolbar { display: flex; gap: 6px; align-items: center; padding: 5px 10px; border-bottom: 1px solid var(--line); background: #fff; }
+  #toolbar .status { color: var(--muted); font-size: 12px; margin-left: 6px; }
+  #preview { flex: 1; overflow: auto; background: #fff; background-image: radial-gradient(#e4e8ec 1px, transparent 1px);
+             background-size: 16px 16px; }
+  #preview .page { padding: 24px; display: inline-block; min-width: 100%; text-align: center; }
+  #preview svg { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  #preview.stale svg { opacity: .35; }
+  #preview .note { color: var(--muted); margin-top: 40px; }
+  #help { position: fixed; right: 14px; top: 52px; width: 430px; max-height: 80vh; overflow: auto; background: #fff;
+          border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.15); padding: 10px 14px; display: none; }
+  #help.on { display: block; }
+  #help pre { background: #f6f8fa; padding: 8px; border-radius: 5px; font-size: 12px; overflow: auto; }
+  #help h3 { margin: 8px 0 4px; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <span class="name">PathwaySketch</span>
+  <span class="file" id="file"></span><span class="dirty" id="dirty" title="Unsaved changes">&#9679;</span>
+  <button class="primary" id="save" title="Ctrl+S">Save</button>
+  <span class="spacer"></span>
+  <div class="group"><span>Export</span>
+    <button data-fmt="svg">SVG</button><button data-fmt="pdf" title="Needs LaTeX">PDF</button>
+    <button data-fmt="tikz">TikZ</button><button data-fmt="tex">LaTeX</button><button data-fmt="ant">Antimony</button>
+  </div>
+  <label class="button" title="Turn an Antimony model into a script">Import Antimony<input type="file" id="import" accept=".ant,.antimony,.txt" hidden></label>
+  <select id="examples"><option value="">Examples...</option></select>
+  <button id="helpButton">Help</button>
+</header>
+<main>
+  <section id="left">
+    <div id="editor"><div id="gutter"></div><textarea id="source" spellcheck="false" autocomplete="off"></textarea></div>
+    <div id="messages"></div>
+  </section>
+  <div id="divider"></div>
+  <section id="right">
+    <div id="toolbar">
+      <button id="zoomOut" title="Zoom out">&minus;</button><button id="zoomFit">Fit</button>
+      <button id="zoomIn" title="Zoom in">+</button><button id="zoom100">100%</button>
+      <span class="status" id="status"></span>
+    </div>
+    <div id="preview"><div class="page" id="page"></div></div>
+  </section>
+</main>
+<div id="help">
+  <b>Quick reference</b> (full grammar in the README)
+  <h3>Model</h3>
+<pre>pathway Name
+  HK:  Glucose => G6P [ATP => ADP]   // => irreversible, -> reversible
+  PGI: G6P -> F6P ; kf*G6P - kr*F6P  // rate law after ;
+  IN:  => A                          // source; OUT: A => is a sink
+  R:   $X + 2 Y => Z                 // $ fixed species, stoichiometry
+  G6P -| HK                          // inhibition;  F26BP -o PFK  activation
+  kf = 2*k                           // values and expressions
+  F16BP is "Fructose 1,6-bisphosphate"
+  compartment cytosol { Glucose, G6P }
+end</pre>
+  <h3>Drawing</h3>
+<pre>direction down                       // up, left, right
+place F26BP left of PFK              // right of, above, below [by 80]
+place M at (40, 90)
+align row: DHAP, GAP                 // or column
+cycle TCA clockwise: Citrate, Isocitrate, aKG
+style species { fill: #DCEBFA; shape: rounded }
+style cofactors { font: 9 }
+style R5 { route: straight; stroke: firebrick; width: 2 }
+style regulations { route: curved }</pre>
+  Ctrl+S saves. Click an error to jump to its line.
+</div>
+<script>
+const TOKEN = "__TOKEN__";
+const FILE = "__FILE__";
+const $ = id => document.getElementById(id);
+const source = $("source"), gutter = $("gutter"), messages = $("messages"), preview = $("preview"), page = $("page");
+let saved = "", zoom = null, fitWidth = true, natural = null, timer = null, busy = false, again = false, errorLines = new Set();
+
+function api(path, body, binary) {
+  const sep = path.includes("?") ? "&" : "?";
+  return fetch(path + sep + "t=" + TOKEN, body === undefined ? {} : { method: "POST", body })
+    .then(async r => {
+      const data = binary ? await r.blob() : await r.text();
+      if (!r.ok) throw new Error(binary ? await data.text() : data);
+      return data;
+    });
+}
+
+function setDirty() { $("dirty").classList.toggle("on", source.value !== saved); }
+
+function drawGutter() {
+  const n = source.value.split("\n").length;
+  let html = "";
+  for (let i = 1; i <= n; i++) html += `<div${errorLines.has(i) ? ' class="bad"' : ""}>${i}</div>`;
+  gutter.innerHTML = html;
+  gutter.scrollTop = source.scrollTop;
+}
+
+function say(items) {
+  messages.innerHTML = "";
+  for (const m of items) {
+    const div = document.createElement("div");
+    div.className = m.kind;
+    div.textContent = m.line ? `line ${m.line}: ${m.text}` : m.text;
+    if (m.line) div.onclick = () => goTo(m.line, m.col);
+    messages.appendChild(div);
+  }
+}
+
+function goTo(line, col) {
+  const lines = source.value.split("\n");
+  let pos = 0;
+  for (let i = 0; i < line - 1 && i < lines.length; i++) pos += lines[i].length + 1;
+  pos += Math.max(0, (col || 1) - 1);
+  source.focus();
+  source.setSelectionRange(pos, pos);
+  source.scrollTop = Math.max(0, (line - 4) * 20);
+}
+
+function applyZoom() {
+  const svg = page.querySelector("svg");
+  if (!svg || !natural) return;
+  if (zoom === null) {
+    // A new figure fills the width (at most 100%); Fit shows all of it.
+    const w = preview.clientWidth - 48, h = preview.clientHeight - 48;
+    zoom = fitWidth ? Math.min(1, w / natural.w) : Math.min(1.5, w / natural.w, h / natural.h);
+  }
+  svg.setAttribute("width", natural.w * zoom);
+  svg.setAttribute("height", natural.h * zoom);
+  $("status").textContent = Math.round(zoom * 100) + "%" + ($("status").dataset.extra || "");
+}
+
+async function render() {
+  if (busy) { again = true; return; }
+  busy = true;
+  const started = performance.now();
+  try {
+    const r = JSON.parse(await api("/render", source.value));
+    errorLines = new Set(r.errors.map(e => e.line));
+    if (r.svg) {
+      const first = !page.querySelector("svg");
+      page.innerHTML = r.svg;
+      const svg = page.querySelector("svg");
+      natural = { w: parseFloat(svg.getAttribute("width")), h: parseFloat(svg.getAttribute("height")) };
+      if (first) zoom = null;
+      preview.classList.remove("stale");
+    } else {
+      preview.classList.add("stale");
+      if (!page.querySelector("svg")) page.innerHTML = '<div class="note">The figure appears when the errors on the left are fixed.</div>';
+    }
+    $("status").dataset.extra = r.errors.length ? "" : `  -  drawn in ${Math.round(performance.now() - started)} ms`;
+    applyZoom();
+    say([...r.errors.map(e => ({ kind: "error", line: e.line, col: e.col, text: e.msg })),
+         ...r.warnings.map(w => ({ kind: "warning", text: w }))]);
+    drawGutter();
+  } catch (e) {
+    say([{ kind: "error", text: String(e.message || e) }]);
+  } finally {
+    busy = false;
+    if (again) { again = false; render(); }
+  }
+}
+
+function changed() {
+  setDirty();
+  drawGutter();
+  clearTimeout(timer);
+  timer = setTimeout(render, 250);
+}
+
+async function save() {
+  try {
+    await api("/save", source.value);
+    saved = source.value;
+    setDirty();
+    say([{ kind: "info", text: "Saved " + FILE }]);
+    setTimeout(render, 1500);
+  } catch (e) {
+    say([{ kind: "error", text: "Not saved: " + (e.message || e) }]);
+  }
+}
+
+function replaceText(text, note) {
+  if (source.value !== saved && !confirm("Replace the script? Unsaved changes will be lost.")) return false;
+  source.value = text;
+  zoom = null;
+  changed();
+  if (note) say([{ kind: "info", text: note }]);
+  return true;
+}
+
+source.addEventListener("input", changed);
+source.addEventListener("scroll", () => { gutter.scrollTop = source.scrollTop; });
+source.addEventListener("keydown", e => {
+  if (e.key === "Tab" && !e.shiftKey) {
+    e.preventDefault();
+    const s = source.selectionStart;
+    source.setRangeText("  ", s, source.selectionEnd, "end");
+    changed();
+  }
+});
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(); }
+});
+window.addEventListener("beforeunload", e => { if (source.value !== saved) { e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("resize", () => { if (zoom !== null && natural) applyZoom(); });
+
+$("save").onclick = save;
+$("zoomIn").onclick = () => { zoom = (zoom || 1) * 1.25; applyZoom(); };
+$("zoomOut").onclick = () => { zoom = (zoom || 1) / 1.25; applyZoom(); };
+$("zoom100").onclick = () => { zoom = 1; applyZoom(); };
+$("zoomFit").onclick = () => { zoom = null; fitWidth = false; applyZoom(); fitWidth = true; };
+preview.addEventListener("wheel", e => {
+  if (!e.ctrlKey) return;
+  e.preventDefault();
+  zoom = (zoom || 1) * (e.deltaY < 0 ? 1.1 : 1 / 1.1);
+  applyZoom();
+}, { passive: false });
+$("helpButton").onclick = () => $("help").classList.toggle("on");
+
+for (const b of document.querySelectorAll("[data-fmt]")) {
+  b.onclick = async () => {
+    const fmt = b.dataset.fmt;
+    try {
+      const blob = await api("/export?fmt=" + fmt, source.value, true);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = FILE.replace(/\.[^.\\/]*$/, "").replace(/^.*[\\/]/, "") + "." + fmt;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      say([{ kind: "info", text: "Exported " + a.download + " (see your browser's downloads)" }]);
+    } catch (e) {
+      say([{ kind: "error", text: String(e.message || e) }]);
+    }
+  };
+}
+
+$("import").onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    const script = await api("/import?name=" + encodeURIComponent(f.name), await f.text());
+    replaceText(script, "Imported " + f.name + ". Save writes it to " + FILE + ".");
+  } catch (err) {
+    say([{ kind: "error", text: "Import failed: " + (err.message || err) }]);
+  }
+};
+
+$("examples").onchange = e => {
+  const ex = examples[e.target.value];
+  e.target.value = "";
+  if (ex) replaceText(ex.text, "Loaded the example " + ex.name + ". Save writes it to " + FILE + ".");
+};
+
+// Drag the divider to resize the panes.
+$("divider").onmousedown = e => {
+  e.preventDefault();
+  const move = m => { $("left").style.width = Math.max(260, Math.min(m.clientX, innerWidth - 300)) + "px"; };
+  const up = () => { removeEventListener("mousemove", move); removeEventListener("mouseup", up); if (zoom !== null) applyZoom(); };
+  addEventListener("mousemove", move);
+  addEventListener("mouseup", up);
+};
+
+let examples = [];
+(async () => {
+  $("file").textContent = FILE.replace(/^.*[\\/]/, "");
+  $("file").title = FILE;
+  document.title = "PathwaySketch - " + FILE.replace(/^.*[\\/]/, "");
+  examples = JSON.parse(await api("/examples"));
+  examples.forEach((ex, i) => $("examples").add(new Option(ex.name, i)));
+  saved = await api("/source");
+  source.value = saved;
+  drawGutter();
+  render();
+})();
+</script>
+</body>
+</html>

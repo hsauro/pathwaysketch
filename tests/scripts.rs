@@ -396,3 +396,75 @@ fn pdf_is_made_when_latex_is_installed() {
         Err(e) => panic!("{e}"),
     }
 }
+
+mod editor {
+    use pathwaysketch::editor::{Editor, Request};
+
+    fn req(ed: &Editor, method: &str, path: &str, query: &[(&str, &str)], body: &str) -> (u16, String) {
+        let mut q: Vec<(String, String)> = query.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
+        q.push(("t".into(), ed.token.clone()));
+        let r = Request {
+            method: method.into(),
+            path: path.into(),
+            query: q,
+            host: format!("127.0.0.1:{}", ed.port),
+            body: body.as_bytes().to_vec(),
+        };
+        let res = ed.handle(&r);
+        (res.status, String::from_utf8_lossy(&res.body).into_owned())
+    }
+
+    fn scratch(name: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("pathwaysketch-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        dir.join(name)
+    }
+
+    #[test]
+    fn serves_renders_saves_and_exports() {
+        let path = scratch("editor.pds");
+        let _ = std::fs::remove_file(&path);
+        let mut ed = Editor::new(path.clone(), "pathway P\n R: A => B\nend\n".into());
+        ed.port = 4321;
+        let (s, page) = req(&ed, "GET", "/", &[], "");
+        assert_eq!(s, 200);
+        assert!(page.contains(&ed.token) && !page.contains("__TOKEN__") && !page.contains("__FILE__"));
+        // Before the first save the starting text is served.
+        assert_eq!(req(&ed, "GET", "/source", &[], "").1, "pathway P\n R: A => B\nend\n");
+        let (_, ok) = req(&ed, "POST", "/render", &[], "pathway P\n R: A => B\nend\n");
+        assert!(ok.starts_with("{\"svg\":\"<svg") && ok.contains("\"errors\":[]"), "{ok}");
+        let (_, bad) = req(&ed, "POST", "/render", &[], "pathway P\n R: A => B [X -> Y]\nend\n");
+        assert!(bad.contains("\"svg\":null") && bad.contains("{\"line\":2,\"col\":15,"), "{bad}");
+        assert_eq!(req(&ed, "POST", "/save", &[], "pathway Q\n R: A => B\nend\n").0, 200);
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "pathway Q\n R: A => B\nend\n");
+        assert_eq!(req(&ed, "GET", "/source", &[], "").1, "pathway Q\n R: A => B\nend\n");
+        let (s, ant) = req(&ed, "POST", "/export", &[("fmt", "ant")], "pathway Q\n R: A => B\nend\n");
+        assert!(s == 200 && ant.contains("R: A => B;"), "{ant}");
+        let (s, tikz) = req(&ed, "POST", "/export", &[("fmt", "tikz")], "pathway Q\n R: A => B\nend\n");
+        assert!(s == 200 && tikz.contains("tikzpicture"));
+        let (s, msg) = req(&ed, "POST", "/export", &[("fmt", "svg")], "pathway Q\n R: A =>> B\nend\n");
+        assert!(s == 422 && msg.starts_with("Fix the script first"), "{msg}");
+        let (_, ex) = req(&ed, "GET", "/examples", &[], "");
+        assert!(ex.contains("\"name\":\"Upper glycolysis\""));
+        let (s, script) = req(&ed, "POST", "/import", &[("name", "My model.ant")], "model m\n J: A + ATP => B + ADP;\nend\n");
+        assert!(s == 200 && script.contains("J: A => B [ATP => ADP]"), "{script}");
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn refuses_requests_without_the_key_or_from_elsewhere() {
+        let mut ed = Editor::new(scratch("never.pds"), String::new());
+        ed.port = 4321;
+        let no_key = Request { method: "POST".into(), path: "/save".into(), query: vec![], host: "127.0.0.1:4321".into(), body: b"x".to_vec() };
+        assert_eq!(ed.handle(&no_key).status, 403);
+        let other_host = Request {
+            method: "POST".into(),
+            path: "/save".into(),
+            query: vec![("t".into(), ed.token.clone())],
+            host: "evil.example:4321".into(),
+            body: b"x".to_vec(),
+        };
+        assert_eq!(ed.handle(&other_host).status, 403);
+        assert!(!scratch("never.pds").exists());
+    }
+}

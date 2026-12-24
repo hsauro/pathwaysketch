@@ -6,6 +6,7 @@
 pub mod antimony;
 pub mod from_antimony;
 pub mod ast;
+pub mod editor;
 pub mod geom;
 pub mod layout;
 pub mod lexer;
