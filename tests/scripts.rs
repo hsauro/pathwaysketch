@@ -525,7 +525,7 @@ fn signaling_cycles_form_rows_and_cascades_go_down() {
     assert!(at("MAPKKK").1 < at("MAPKK").1 && at("MAPKK").1 < at("MAPK").1);
     // Activation down the cascade is a direct line: one straight piece before each circle.
     let lines: Vec<&str> = cascade.lines().collect();
-    for (i, l) in lines.iter().enumerate().filter(|(_, l)| l.contains("<circle")) {
+    for (i, _) in lines.iter().enumerate().filter(|(_, l)| l.contains("<circle")) {
         let d = lines[i - 1].split('"').nth(1).unwrap();
         assert!(d.matches(" L").count() == 1 && !d.contains(" C"), "not a direct line: {d}");
     }
