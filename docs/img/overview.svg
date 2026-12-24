@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="705.52" height="91" viewBox="-20 -43.4 705.52 91" font-family="Helvetica, Arial, sans-serif">
+  <path d="M157.31 13.8 L200.64 13.8" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="151.15,13.8 159.95,17.5 159.95,10.1" fill="#333333"/>
+  <path d="M200.64 13.8 L226.99 13.8" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="233.15,13.8 224.35,10.1 224.35,17.5" fill="#333333"/>
+  <path d="M422.26 13.8 L457.3 13.8" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M457.3 13.8 L498.1 13.8" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="504.26,13.8 495.46,10.1 495.46,17.5" fill="#333333"/>
+  <rect x="0" y="0" width="147.15" height="27.6" rx="6" fill="#F4F6F8" stroke="#333333" stroke-width="1.2"/>
+  <text x="73.58" y="18.35" font-size="13" text-anchor="middle" fill="#111111">Antimony model (.ant)</text>
+  <rect x="237.15" y="0" width="181.11" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.6"/>
+  <text x="327.71" y="18.35" font-size="13" text-anchor="middle" fill="#111111">PathwaySketch script (.pds)</text>
+  <rect x="508.26" y="0" width="157.25" height="27.6" rx="6" fill="#F4F6F8" stroke="#333333" stroke-width="1.2"/>
+  <text x="586.89" y="18.35" font-size="13" text-anchor="middle" fill="#111111">Figure: SVG, PDF, TikZ</text>
+  <text x="200.64" y="-12" font-size="12" text-anchor="middle" fill="#666666" font-style="italic">import / export</text>
+  <text x="457.3" y="6" font-size="12" text-anchor="middle" fill="#666666" font-style="italic">draw</text>
+</svg>

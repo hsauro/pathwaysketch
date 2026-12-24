@@ -3,14 +3,46 @@
 PathwaySketch draws biochemical pathways from a short text script. One script gives
 a figure (SVG, PDF or TikZ for LaTeX) and a plain Antimony model.
 
+**How it relates to Antimony.** A PathwaySketch script is Antimony's reaction
+notation plus drawing commands. Antimony cannot read a script directly, but
+PathwaySketch converts both ways: it exports a script to a valid Antimony model, and
+it reads Antimony models. Only what the other side cannot hold is left out: drawing
+commands when going to Antimony; rules, events and annotations (kept as comments)
+when coming from it. [Section 2](#pathwaysketch-and-antimony) has the details.
+
+![How PathwaySketch relates to Antimony](img/overview.svg)
+
+<details>
+<summary>This diagram was drawn by PathwaySketch from this script</summary>
+
+<!-- figure: overview -->
+```
+pathway Overview
+  direction right
+  CONVERT: Ant -> Script
+  DRAW:    Script => Fig
+  Ant is "Antimony model (.ant)"
+  Script is "PathwaySketch script (.pds)"
+  Fig is "Figure: SVG, PDF, TikZ"
+  CONVERT is "import / export"
+  DRAW is "draw"
+  style species { fill: #F4F6F8 }
+  style Script { fill: #DCEBFA; width: 1.6 }
+  style reactions { font: 12 }
+end
+```
+
+</details>
+
 This manual explains the language with small examples. Every example script below
 is checked by the test suite, and every figure was drawn by PathwaySketch from the
-script shown above it.
+script shown with it.
 
 **Contents**
 
 1. [A first script](#1-a-first-script)
-2. [How a script is written](#2-how-a-script-is-written)
+2. [How a script is written](#2-how-a-script-is-written), including
+   [PathwaySketch and Antimony](#pathwaysketch-and-antimony)
 3. [Reactions](#3-reactions)
 4. [Cofactors](#4-cofactors)
 5. [Regulation](#5-regulation)
