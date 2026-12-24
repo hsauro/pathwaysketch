@@ -453,6 +453,14 @@ mod editor {
         assert!(s == 422 && msg.starts_with("Fix the script first"), "{msg}");
         let (_, ex) = req(&ed, "GET", "/examples", &[], "");
         assert!(ex.contains("\"name\":\"Upper glycolysis\""));
+        // Every example in the folder is offered.
+        for f in std::fs::read_dir("examples").unwrap().map(|e| e.unwrap().path()) {
+            if f.extension().is_some_and(|x| x == "pds") {
+                let text = std::fs::read_to_string(&f).unwrap();
+                let quoted = text.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', "\\n");
+                assert!(ex.contains(&quoted), "{} is not in the Examples menu", f.display());
+            }
+        }
         let (s, script) = req(&ed, "POST", "/import", &[("name", "My model.ant")], "model m\n J: A + ATP => B + ADP;\nend\n");
         assert!(s == 200 && script.contains("J: A => B [ATP => ADP]"), "{script}");
         let _ = std::fs::remove_file(&path);

@@ -26,6 +26,7 @@ const EXAMPLES: &[(&str, &str)] = &[
     ("Skipping reaction", include_str!("../examples/skip.pds")),
     ("Skipping reaction, straight", include_str!("../examples/skip_straight.pds")),
     ("Imported Antimony model", include_str!("../examples/glycolysis_model.pds")),
+    ("MAPK cascade (signaling)", include_str!("../examples/mapk_cascade.pds")),
 ];
 
 /// The script a new file starts with.

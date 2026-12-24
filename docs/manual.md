@@ -605,9 +605,12 @@ the left and the figure on the right. The figure is redrawn as you type.
   its line. The last good figure stays visible, greyed out, until the error is fixed.
 - **Save** (or Ctrl+S) writes the file. A file that does not exist yet is created
   on the first save.
-- **Export** downloads SVG, PDF, TikZ picture, TikZ document or Antimony.
+- **Export** downloads SVG, PDF, TikZ picture or TikZ document, and **Save Antimony**
+  downloads the model as an Antimony file.
   **Copy TikZ** copies the TikZ picture to the clipboard.
-- **Import Antimony** turns an Antimony file into a script in the editor.
+- **Open** loads a script (`.pds`) into the editor, and **Import Antimony** turns
+  an Antimony file into a script. Save still writes the file the editor was
+  started with, which is shown at the top.
 - **Examples** loads one of the example scripts, and **Help** shows a short
   reference.
 - The editor runs only on your computer. Stop it with Ctrl+C in the terminal

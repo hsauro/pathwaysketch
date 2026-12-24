@@ -56,8 +56,9 @@ pathwaysketch edit glycolysis.pds
 
 opens an editor in your browser: the script on the left, the figure on the right,
 redrawn as you type. Errors are listed under the script; click one to go to its
-line. Save (Ctrl+S) writes the file. The page can also export SVG, PDF and
-Antimony, import an Antimony model, and load the examples. For LaTeX it offers
+line. Save (Ctrl+S) writes the file. **Open** loads another script into the
+editor (Save still writes the file the editor was started with). The page can
+also export SVG, PDF and Antimony, import an Antimony model, and load the examples. For LaTeX it offers
 both kinds of TikZ: **TikZ picture** (a `tikzpicture` to paste or `\input` into your
 own document; **Copy TikZ** puts it on the clipboard) and **TikZ document** (a
 complete document that compiles on its own).
