@@ -76,6 +76,8 @@ struct World {
     lines: Vec<(P, P)>,
     point_cells: HashMap<(i32, i32), Vec<usize>>,
     line_cells: HashMap<(i32, i32), Vec<usize>>,
+    /// Nodes that are species in the pathway: lines must not run through them.
+    solid: Vec<usize>,
 }
 
 const CELL: f64 = 24.0;
@@ -158,7 +160,11 @@ impl World {
         });
         let (lo, hi) = span(a, b, 7.0);
         let along = self.points_near(lo, hi).into_iter().filter(|i| close(self.points[*i])).count();
-        self.curve_cost(&line, skip) + near.count() as f64 * 4.0 + along as f64
+        // Running through a box is the worst thing a line can do.
+        let through = self.rects.iter().filter(|(id, r)| {
+            self.solid.contains(id) && !skip.contains(id) && (0..=200).any(|i| r.contains(line.at(i as f64 / 200.0)))
+        });
+        self.curve_cost(&line, skip) + near.count() as f64 * 4.0 + along as f64 + through.count() as f64 * 40.0
     }
     fn add_curve(&mut self, c: &Cubic) {
         let pts: Vec<P> = c.samples().collect();
@@ -193,6 +199,7 @@ fn best<T>(items: impl IntoIterator<Item = (T, f64)>) -> T {
 /// and the search stops once no remaining one could win, which skips most of the
 /// measuring when a good candidate comes early.
 fn best_bounded<T>(items: Vec<(T, f64)>, measure: impl Fn(&T) -> f64) -> T {
+    let measure = &measure;
     let mut order: Vec<usize> = (0..items.len()).collect();
     order.sort_by(|a, b| items[*a].1.total_cmp(&items[*b].1).then(a.cmp(b)));
     let mut top: Option<(usize, f64)> = None;
@@ -905,11 +912,22 @@ fn rounded(pts: &[P]) -> Vec<Cubic> {
 
 /// Corner points of a straight-line regulation from box `r` (node `node`) to a
 /// junction: one corner if the box is off to the side, else out, along and back in.
-fn straight_route(r: Rect, node: usize, at: &Junction, first: f64, stop: f64, world: &World) -> Vec<P> {
+/// With `one_side`, the line may only arrive from the `first` side (the outside of
+/// an arc of a modification cycle).
+fn straight_route(
+    r: Rect,
+    node: usize,
+    at: &Junction,
+    first: f64,
+    one_side: bool,
+    stop: f64,
+    world: &World,
+) -> (Vec<P>, f64) {
     // Segments are horizontal and vertical even if the reaction is slanted.
     let snap = |v: P| if v.x.abs() > v.y.abs() { p(v.x.signum(), 0.0) } else { p(0.0, v.y.signum()) };
     let mut options = Vec::new();
-    for (k, side) in [first, -first].into_iter().enumerate() {
+    let sides: &[f64] = if one_side { &[first] } else { &[first, -first] };
+    for (k, &side) in sides.iter().enumerate() {
         let n = snap(at.d.normal() * side);
         let along = p(n.y.abs(), n.x.abs());
         for (i, slide) in [0.0, -12.0, 12.0].into_iter().enumerate() {
@@ -935,9 +953,25 @@ fn straight_route(r: Rect, node: usize, at: &Junction, first: f64, stop: f64, wo
                     add(vec![start, corner + along * (level + shift), corner, tip], extra);
                 }
             }
+            // Around the outside: leave the box sideways, run beside the figure to
+            // the far side of the reaction, and come in from there.
+            for dir in [-1.0, 1.0] {
+                for col in 0..10 {
+                    let column = r.c + along * (dir * (r.reach(along) + 20.0 + 18.0 * col as f64));
+                    for step in 0..10 {
+                        let corner = end + n * (stop + 24.0 + 15.0 * step as f64);
+                        let turn = column + n * (corner - column).dot(n);
+                        let extra = 2.0 + col as f64 * 0.15 + step as f64 * 0.15;
+                        add(vec![r.c, column, turn, corner, tip], extra);
+                    }
+                }
+            }
         }
     }
-    best_bounded(options, |pts| pts.windows(2).map(|w| world.line_cost(w[0], w[1], &[node])).sum())
+    let measure = |pts: &Vec<P>| pts.windows(2).map(|w| world.line_cost(w[0], w[1], &[node])).sum::<f64>();
+    let pts = best_bounded(options, measure);
+    let cost = measure(&pts);
+    (pts, cost)
 }
 
 fn is_double(m: &Model, ri: usize) -> bool {
@@ -1306,9 +1340,19 @@ fn place_regulators(
         let stop = 8.0;
         let route = regulation_style(m, reg.rxn).route;
         let straight = route != Some(model::Route::Curved);
-        let direct = !m.species[reg.sp].main || (is_signal[g] && route.is_none());
+        // A copy is always joined directly. A signal from elsewhere in the network is
+        // direct too, unless a routed line would cross clearly less.
+        let routed = (straight && m.species[reg.sp].main).then(|| straight_route(r, node, &junctions[reg.rxn], first, paired(m, reg.rxn), stop, world));
+        let direct = !m.species[reg.sp].main
+            || (is_signal[g] && route.is_none() && {
+                let n = d.normal() * if v.dot(d.normal()) < 0.0 { -1.0 } else { 1.0 };
+                let slide = (v.dot(d) * 0.35).clamp(-13.0, 13.0);
+                let line = Cubic::line(r.c, j + n * stop + d * slide).leave_rect(r.grow(2.0));
+                let cost = world.curve_cost(&line, &[node]);
+                cost < 6.0 || routed.as_ref().is_none_or(|(_, c)| cost <= c + 4.0)
+            });
         let mut path = if !direct && straight {
-            rounded(&straight_route(r, node, &junctions[reg.rxn], first, stop, world))
+            rounded(&routed.expect("routed line").0)
         } else if direct {
             let n = d.normal() * if v.dot(d.normal()) < 0.0 { -1.0 } else { 1.0 };
             let slide = (v.dot(d) * 0.35).clamp(-13.0, 13.0);
@@ -1431,7 +1475,7 @@ pub fn layout(m: &Model) -> Result<Output, Vec<Diag>> {
 
     place_main(m, &mut nodes, &flow)?;
     apply_places(m, &mut nodes, None)?;
-    let mut world = World::default();
+    let mut world = World { solid: (0..ns).collect(), ..World::default() };
     world.rects.extend(nodes.iter().enumerate().filter(|(_, n)| n.placed).map(|(i, n)| (i, n.rect)));
 
     let mut junctions: Vec<Junction> = Vec::new();

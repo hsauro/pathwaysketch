@@ -548,3 +548,32 @@ fn a_phosphotransfer_joins_two_cycles() {
     assert_eq!(teal.len(), 5, "{teal:?}");
     assert_eq!(teal.iter().filter(|l| l.contains(" L") && !l.contains(" C")).count(), 1);
 }
+
+#[test]
+fn the_phosphatase_line_does_not_cross_the_phosphotransfer() {
+    use pathwaysketch::scene::Shape;
+    let src = std::fs::read_to_string("examples/two_component.pds").unwrap()
+        .replace("end\n", "  style Trans { stroke: teal }\n  style regulations { stroke: purple }\nend\n");
+    let scene = pathwaysketch::draw(&src).unwrap().scene;
+    let polylines = |color: &str| -> Vec<Vec<pathwaysketch::geom::P>> {
+        scene.shapes.iter().filter_map(|s| match s {
+            Shape::Curve { curve, stroke, .. } if stroke == color => Some(curve.iter().flat_map(|c| c.samples()).collect()),
+            _ => None,
+        }).collect()
+    };
+    let cross = |a: (pathwaysketch::geom::P, pathwaysketch::geom::P), b: (pathwaysketch::geom::P, pathwaysketch::geom::P)| {
+        let turn = |p: pathwaysketch::geom::P, q: pathwaysketch::geom::P, r: pathwaysketch::geom::P| (q - p).normal().dot(r - p);
+        turn(a.0, a.1, b.0) * turn(a.0, a.1, b.1) < 0.0 && turn(b.0, b.1, a.0) * turn(b.0, b.1, a.1) < 0.0
+    };
+    let (transfer, regulation) = (polylines("teal"), polylines("purple"));
+    assert!(!transfer.is_empty() && !regulation.is_empty());
+    for t in &transfer {
+        for r in &regulation {
+            for a in t.windows(2) {
+                for b in r.windows(2) {
+                    assert!(!cross((a[0], a[1]), (b[0], b[1])), "a regulation line crosses the phosphotransfer");
+                }
+            }
+        }
+    }
+}
