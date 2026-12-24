@@ -71,7 +71,8 @@
   <label class="button" title="Load a PathwaySketch script (.pds) into the editor">Open Sketch<input type="file" id="open" accept=".pds,.txt" hidden></label>
   <label class="button" title="Turn an Antimony model into a script">Import Antimony<input type="file" id="import" accept=".ant,.antimony,.txt" hidden></label>
   <select id="examples"><option value="">Examples...</option></select>
-  <button id="helpButton">Help</button>
+  <button id="helpButton" title="A short reference">Help</button>
+  <button id="manualButton" title="The full manual, with examples (opens a new tab)">Manual</button>
 </header>
 <main>
   <section id="left">
@@ -89,7 +90,8 @@
   </section>
 </main>
 <div id="help">
-  <b>Quick reference</b>. The <a href="https://github.com/hsauro/pathwaysketch/blob/main/docs/manual.md" target="_blank">manual</a> explains everything with examples.
+  <b>Quick reference</b>. The full manual explains everything with examples:
+  <a id="manualHtml" target="_blank">web page</a> or <a id="manualPdf" target="_blank">PDF</a>.
   <h3>Model</h3>
 <pre>pathway Name
   HK:  Glucose => G6P [ATP => ADP]   // => irreversible, -> reversible
@@ -344,6 +346,11 @@ preview.addEventListener("wheel", e => {
   applyZoom();
 }, { passive: false });
 $("helpButton").onclick = () => $("help").classList.toggle("on");
+// The manual: next to the page on the web, the published copy for the desktop editor.
+const MANUAL = WEB ? "" : "https://hsauro.github.io/pathwaysketch/";
+$("manualHtml").href = MANUAL + "manual.html";
+$("manualPdf").href = MANUAL + "manual.pdf";
+$("manualButton").onclick = () => window.open(MANUAL + "manual.html", "_blank");
 
 for (const b of document.querySelectorAll("[data-fmt]")) {
   b.onclick = async () => {
