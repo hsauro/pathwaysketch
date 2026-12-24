@@ -79,7 +79,7 @@ pub struct Property {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Stmt {
     Reaction(ReactionStmt),
-    Regulation { species: Name, activates: bool, reaction: Name },
+    Regulation { name: Option<Name>, species: Name, activates: bool, reaction: Name },
     Label { name: Name, text: String },
     Compartment { name: Name, members: Vec<Name> },
     Assign { name: Name, value: String },

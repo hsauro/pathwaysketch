@@ -51,6 +51,8 @@ pub struct Reaction {
 
 #[derive(Debug, Clone)]
 pub struct Regulation {
+    /// Set when the regulation is named (`name: A -o R`).
+    pub name: Option<String>,
     pub sp: usize,
     pub rxn: usize,
     pub activates: bool,
@@ -61,6 +63,7 @@ pub enum Item {
     Species(usize),
     Reaction(usize),
     Compartment(usize),
+    Regulation(usize),
 }
 
 #[derive(Debug, Clone)]
@@ -103,6 +106,17 @@ pub enum Route {
     /// Horizontal and vertical segments.
     Straight,
     Curved,
+    /// One straight line (regulations only).
+    Direct,
+}
+
+/// Which side of the figure a routed regulation line goes around.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Side {
+    Left,
+    Right,
+    Above,
+    Below,
 }
 
 /// Only the properties that were set; `over` layers one style on another.
@@ -115,6 +129,7 @@ pub struct Style {
     pub font: Option<f64>,
     pub double_arrow: Option<bool>,
     pub route: Option<Route>,
+    pub via: Option<Side>,
 }
 
 impl Style {
@@ -127,6 +142,7 @@ impl Style {
             font: self.font.or(base.font),
             double_arrow: self.double_arrow.or(base.double_arrow),
             route: self.route.or(base.route),
+            via: self.via.or(base.via),
         }
     }
 }
@@ -139,6 +155,7 @@ pub struct Styles {
     pub regulations: Style,
     pub by_species: HashMap<usize, Style>,
     pub by_reaction: HashMap<usize, Style>,
+    pub by_regulation: HashMap<usize, Style>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -202,6 +219,9 @@ impl Builder {
             Some(Item::Reaction(_)) => self.err(n.pos, format!("'{}' is already the name of a reaction", n.text)),
             Some(Item::Compartment(_)) => {
                 self.err(n.pos, format!("'{}' is already the name of a compartment", n.text))
+            }
+            Some(Item::Regulation(_)) => {
+                self.err(n.pos, format!("'{}' is already the name of a regulation", n.text))
             }
             None => self.check_id(n),
         }
@@ -293,13 +313,24 @@ impl Builder {
                     st.route = match word {
                         "straight" => Some(Route::Straight),
                         "curved" => Some(Route::Curved),
+                        "direct" => Some(Route::Direct),
                         _ => None,
                     };
-                    (st.route.is_some(), "straight or curved")
+                    (st.route.is_some(), "straight, curved or direct")
+                }
+                "via" => {
+                    st.via = match word {
+                        "left" => Some(Side::Left),
+                        "right" => Some(Side::Right),
+                        "above" => Some(Side::Above),
+                        "below" => Some(Side::Below),
+                        _ => None,
+                    };
+                    (st.via.is_some(), "left, right, above or below")
                 }
                 other => {
                     let msg =
-                        format!("unknown property '{other}' (use fill, stroke, width, shape, font, arrow or route)");
+                        format!("unknown property '{other}' (use fill, stroke, width, shape, font, arrow, route or via)");
                     self.err(p.key.pos, msg);
                     continue;
                 }
@@ -360,11 +391,20 @@ impl Model {
             }
         }
         for s in &script.stmts {
-            if let Stmt::Regulation { species, activates, reaction } = s {
+            if let Stmt::Regulation { name, species, activates, reaction } = s {
+                if let Some(n) = name {
+                    b.check_id(n);
+                    if b.items.contains_key(&n.text) {
+                        b.err(n.pos, format!("'{}' is defined twice", n.text));
+                    } else {
+                        b.items.insert(n.text.clone(), Item::Regulation(b.m.regulations.len()));
+                    }
+                }
                 let sp = b.use_species(species);
                 match b.items.get(&reaction.text).copied() {
                     Some(Item::Reaction(rxn)) => {
-                        b.m.regulations.push(Regulation { sp, rxn, activates: *activates });
+                        let name = name.as_ref().map(|n| n.text.clone());
+                        b.m.regulations.push(Regulation { name, sp, rxn, activates: *activates });
                     }
                     _ => b.err(reaction.pos, format!("'{}' is not a reaction", reaction.text)),
                 }
@@ -388,7 +428,7 @@ impl Model {
                     match b.items.get(&name.text).copied() {
                         Some(Item::Species(i)) => b.m.species[i].label = text.clone(),
                         Some(Item::Reaction(i)) => b.m.reactions[i].label = text.clone(),
-                        Some(Item::Compartment(_)) => {}
+                        Some(Item::Compartment(_) | Item::Regulation(_)) => {}
                         None => b.err(name.pos, format!("unknown name '{}'", name.text)),
                     }
                     b.m.labels.push((name.text.clone(), text.clone()));
@@ -461,16 +501,28 @@ impl Model {
                 Stmt::Style { target, props } => {
                     let st = b.style(props);
                     let item = b.items.get(&target.text).copied();
+                    // `route: direct` and `via` only make sense for regulation lines.
+                    let for_regulations = matches!(item, Some(Item::Regulation(_)))
+                        || (item.is_none() && target.text == "regulations");
+                    if !for_regulations {
+                        if st.route == Some(Route::Direct) {
+                            b.err(target.pos, "'route: direct' applies to regulations: name one (n: A -o R) or use 'regulations'");
+                        }
+                        if st.via.is_some() {
+                            b.err(target.pos, "'via' applies to regulations: name one (n: A -o R) or use 'regulations'");
+                        }
+                    }
                     let styles = &mut b.m.styles;
                     let slot = match (target.text.as_str(), item) {
                         (_, Some(Item::Species(i))) => styles.by_species.entry(i).or_default(),
                         (_, Some(Item::Reaction(i))) => styles.by_reaction.entry(i).or_default(),
+                        (_, Some(Item::Regulation(i))) => styles.by_regulation.entry(i).or_default(),
                         ("species", _) => &mut styles.species,
                         ("reactions", _) => &mut styles.reactions,
                         ("cofactors", _) => &mut styles.cofactors,
                         ("regulations", _) => &mut styles.regulations,
                         _ => {
-                            b.err(target.pos, format!("'{}' is not a species or reaction", target.text));
+                            b.err(target.pos, format!("'{}' is not a species, reaction or named regulation", target.text));
                             continue;
                         }
                     };

@@ -223,7 +223,8 @@ end
 - A regulator that is already in the pathway (here `D`) is connected by a line from
   its place in the pathway: feedback or feedforward. By default that line is made
   of horizontal and vertical pieces that go around the pathway.
-- `style regulations { route: curved }` draws those lines as single arcs instead:
+- `style regulations { route: curved }` draws those lines as single arcs instead
+  (see [Styling one regulation line](#styling-one-regulation-line) to change just one):
 
 <!-- figure: regulation-curved -->
 ```
@@ -237,6 +238,32 @@ end
 ```
 
 ![Curved feedback](img/regulation-curved.svg)
+
+### Styling one regulation line
+
+A regulation can be given a name, as in Antimony: `w1: Wee1 -o Inh`. A named
+regulation can be styled on its own, which is useful when lines cross:
+
+```
+pathway Hints
+  R1: A => B
+  R2: B => C
+  R3: C => D
+  fb: D -| R1
+  style fb { route: straight; via: left; stroke: firebrick }
+end
+```
+
+- `route: direct` draws one straight line; `straight` uses horizontal and vertical
+  pieces; `curved` one arc.
+- `via: left`, `right`, `above` or `below` takes a routed line around that side of
+  the figure. If no route can go that way you get a warning, and the line is drawn
+  the usual way.
+- Colors and widths work as for any style. Names follow the same rules as species
+  and reactions, and they are kept when exporting to Antimony.
+
+The mitotic trigger example uses one hint, `via: right`, to take a line around the
+outside instead of across the middle.
 
 ## 6. Rate laws, values and labels
 
@@ -517,8 +544,8 @@ reactions that have to go around something.
 ## 9. Styles
 
 `style target { property: value; ... }` changes how things look. The target is a
-species or reaction name, or one of the groups `species`, `cofactors`, `reactions`
-and `regulations`.
+species, reaction or named regulation, or one of the groups `species`,
+`cofactors`, `reactions` and `regulations`.
 
 <!-- figure: styles -->
 ```
@@ -543,7 +570,8 @@ end
 | `font` | a number (font size) | text |
 | `shape` | `rounded`, `rect`, `ellipse`, `none` | species, cofactors |
 | `arrow` | `single`, `double` | reactions |
-| `route` | `straight`, `curved` | reactions, `regulations` |
+| `route` | `straight`, `curved`; for regulations also `direct` | reactions, regulations |
+| `via` | `left`, `right`, `above`, `below` | regulations |
 
 - Colors are the usual web color names (`firebrick`, `honeydew`, `steelblue`, ...)
   or hex codes like `#DCEBFA`.
@@ -695,7 +723,7 @@ pathway Name
   R3: => A                         // source;  R4: D =>  is a sink
   R5: $X => A                      // $ marks a fixed species
   R6: A => B ; k1*A                // rate law after ;
-  I -| R1                          // inhibition
+  n1: I -| R1                      // inhibition (the name n1 is optional)
   X -o R2                          // activation
   k1 = 0.5                         // value or expression
   A is "Alpha"                     // label
@@ -711,6 +739,7 @@ pathway Name
   cycle K clockwise: A, D, X       // counterclockwise
   style species { fill: #DCEBFA }  // groups: species, cofactors, reactions, regulations
   style R1 { stroke: firebrick; width: 2; route: straight; arrow: double }
+  style n1 { route: straight; via: left }   // one named regulation
 end
 ```
 

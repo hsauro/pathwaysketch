@@ -120,7 +120,7 @@ term        = [ NUMBER ] [ "$" ] ID          // $ = fixed species
 arrow       = "->" | "=>"                    // reversible | irreversible
 rate        = text to end of line            // passed through, not interpreted
 
-regulation  = ID ( "-|" | "-o" ) ID          // species, then reaction
+regulation  = [ ID ":" ] ID ( "-|" | "-o" ) ID   // optional name, species, reaction
 label       = ID "is" STRING                 // species, reaction or compartment
 compartment = "compartment" ID [ "{" ID { "," ID } "}" ]
 assignment  = ID "=" expression            // passed through, like a rate
@@ -156,9 +156,12 @@ Style properties:
 | `font` | font size | all |
 | `shape` | `rounded`, `rect`, `ellipse`, `none` | species, cofactors |
 | `arrow` | `single`, `double` | reactions |
-| `route` | `straight`, `curved` | reactions, regulations |
+| `route` | `straight`, `curved`; `direct` for regulations | reactions, regulations |
+| `via` | `left`, `right`, `above`, `below` | regulations |
 
-A style for one name wins over a style for a whole group. A reaction's style also
+A style for one name wins over a style for a whole group. A regulation can be
+named (`w1: Wee1 -o Inh`) and then styled on its own, for example
+`style w1 { route: straight; via: right }` to take its line around the right side. A reaction's style also
 applies to the regulation lines that end at it.
 
 `route` chooses between curves and horizontal and vertical lines:

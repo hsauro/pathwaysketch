@@ -255,7 +255,7 @@ struct Antimony {
     name: Option<String>,
     reactions: Vec<Reaction>,
     /// (species, kind, reaction) with kind "-|", "-o" or "-(".
-    interactions: Vec<(String, &'static str, String)>,
+    interactions: Vec<(Option<String>, String, &'static str, String)>,
     species: BTreeSet<String>,
     fixed: HashSet<String>,
     compartments: Vec<String>,
@@ -369,7 +369,7 @@ impl Antimony {
                     if label.is_none() {
                         self.anonymous += 1;
                     }
-                    self.interactions.push((a, kind, b));
+                    self.interactions.push((label.clone(), a, kind, b));
                     return false;
                 }
             }
@@ -604,13 +604,16 @@ pub fn translate(src: &str, opts: &Options) -> Result<String, Vec<Diag>> {
 
     // Regulators must be species, and their targets reactions.
     let mut regulation = Vec::new();
+    let mut regulators: Vec<&str> = Vec::new();
     let mut not_drawn = Vec::new();
-    for (s, kind, r) in &a.interactions {
-        let line = format!("{s} {kind} {r}");
+    for (name, s, kind, r) in &a.interactions {
+        let prefix = name.as_ref().map(|n| format!("{n}: ")).unwrap_or_default();
+        let line = format!("{prefix}{s} {kind} {r}");
         if *kind == "-(" || !reaction_ids.contains(r.as_str()) || !a.species.contains(s) {
             not_drawn.push(line);
         } else {
             regulation.push(line);
+            regulators.push(s.as_str());
         }
     }
     // A species in a rate law that takes no part in the reaction regulates it.
@@ -621,7 +624,7 @@ pub fn translate(src: &str, opts: &Options) -> Result<String, Vec<Diag>> {
         let Some(rate) = &r.rate else { continue };
         let parts: HashSet<&str> = r.left.iter().chain(&r.right).map(|t| t.sp.as_str()).collect();
         let given = |x: &str| {
-            a.interactions.iter().any(|(s, _, target)| s == x && *target == r.name)
+            a.interactions.iter().any(|(_, s, _, target)| s == x && *target == r.name)
         };
         for (x, sign) in polarity(rate) {
             if !a.species.contains(&x) || parts.contains(x.as_str()) || given(&x) {
@@ -638,7 +641,8 @@ pub fn translate(src: &str, opts: &Options) -> Result<String, Vec<Diag>> {
         .reactions
         .iter()
         .flat_map(|r| r.left.iter().chain(&r.right).map(|t| t.sp.as_str()))
-        .chain(regulation.iter().chain(&inferred).map(|l| l.split(' ').next().unwrap()))
+        .chain(regulators.iter().copied())
+        .chain(inferred.iter().map(|l| l.split(' ').next().unwrap()))
         .collect();
     let unused: Vec<&String> = a.species.iter().filter(|s| !used.contains(s.as_str())).collect();
 

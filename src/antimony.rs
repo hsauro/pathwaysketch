@@ -32,7 +32,8 @@ pub fn export(m: &Model) -> String {
     }
     let regulation = |g: &crate::model::Regulation| {
         let op = if g.activates { "-o" } else { "-|" };
-        format!("{} {op} {};", m.species[g.sp].id, m.reactions[g.rxn].id)
+        let name = g.name.as_ref().map(|n| format!("{n}: ")).unwrap_or_default();
+        format!("{name}{} {op} {};", m.species[g.sp].id, m.reactions[g.rxn].id)
     };
     let sections: [Vec<String>; 5] = [
         decl,

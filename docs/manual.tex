@@ -412,7 +412,9 @@ end
   pieces that go around the pathway.
 \item
   \texttt{style\ regulations\ \{\ route:\ curved\ \}} draws those lines
-  as single arcs instead:
+  as single arcs instead (see
+  \hyperref[styling-one-regulation-line]{Styling one regulation line} to
+  change just one):
 \end{itemize}
 
 \begin{verbatim}
@@ -426,6 +428,41 @@ end
 \end{verbatim}
 
 \begin{center}\begin{adjustbox}{max width=\linewidth}\input{img/regulation-curved.tikz}\end{adjustbox}\end{center}
+
+\subsubsection{Styling one regulation
+line}\label{styling-one-regulation-line}
+
+A regulation can be given a name, as in Antimony:
+\texttt{w1:\ Wee1\ -o\ Inh}. A named regulation can be styled on its
+own, which is useful when lines cross:
+
+\begin{verbatim}
+pathway Hints
+  R1: A => B
+  R2: B => C
+  R3: C => D
+  fb: D -| R1
+  style fb { route: straight; via: left; stroke: firebrick }
+end
+\end{verbatim}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{route:\ direct} draws one straight line; \texttt{straight}
+  uses horizontal and vertical pieces; \texttt{curved} one arc.
+\item
+  \texttt{via:\ left}, \texttt{right}, \texttt{above} or \texttt{below}
+  takes a routed line around that side of the figure. If no route can go
+  that way you get a warning, and the line is drawn the usual way.
+\item
+  Colors and widths work as for any style. Names follow the same rules
+  as species and reactions, and they are kept when exporting to
+  Antimony.
+\end{itemize}
+
+The mitotic trigger example uses one hint, \texttt{via:\ right}, to take
+a line around the outside instead of across the middle.
 
 \subsection{6. Rate laws, values and
 labels}\label{6-rate-laws-values-and-labels}
@@ -744,9 +781,9 @@ reaction. It only changes reactions that have to go around something.
 \subsection{9. Styles}\label{9-styles}
 
 \texttt{style\ target\ \{\ property:\ value;\ ...\ \}} changes how
-things look. The target is a species or reaction name, or one of the
-groups \texttt{species}, \texttt{cofactors}, \texttt{reactions} and
-\texttt{regulations}.
+things look. The target is a species, reaction or named regulation, or
+one of the groups \texttt{species}, \texttt{cofactors},
+\texttt{reactions} and \texttt{regulations}.
 
 \begin{verbatim}
 pathway Styles
@@ -787,8 +824,10 @@ lines \\
 \texttt{shape} & \texttt{rounded}, \texttt{rect}, \texttt{ellipse},
 \texttt{none} & species, cofactors \\
 \texttt{arrow} & \texttt{single}, \texttt{double} & reactions \\
-\texttt{route} & \texttt{straight}, \texttt{curved} & reactions,
-\texttt{regulations} \\
+\texttt{route} & \texttt{straight}, \texttt{curved}; for regulations
+also \texttt{direct} & reactions, regulations \\
+\texttt{via} & \texttt{left}, \texttt{right}, \texttt{above},
+\texttt{below} & regulations \\
 \end{longtable}
 
 \begin{itemize}
@@ -995,7 +1034,7 @@ pathway Name
   R3: => A                         // source;  R4: D =>  is a sink
   R5: $X => A                      // $ marks a fixed species
   R6: A => B ; k1*A                // rate law after ;
-  I -| R1                          // inhibition
+  n1: I -| R1                      // inhibition (the name n1 is optional)
   X -o R2                          // activation
   k1 = 0.5                         // value or expression
   A is "Alpha"                     // label
@@ -1011,6 +1050,7 @@ pathway Name
   cycle K clockwise: A, D, X       // counterclockwise
   style species { fill: #DCEBFA }  // groups: species, cofactors, reactions, regulations
   style R1 { stroke: firebrick; width: 2; route: straight; arrow: double }
+  style n1 { route: straight; via: left }   // one named regulation
 end
 \end{verbatim}
 

@@ -44,7 +44,8 @@ struct Node {
 struct Edge {
     /// Connected segments, at least one.
     path: Vec<Cubic>,
-    regulation: bool,
+    /// The regulation this line draws, if it is one.
+    regulation: Option<usize>,
     rxn: usize,
     tail: Tip,
     head: Tip,
@@ -891,11 +892,26 @@ fn reaction_style(m: &Model, ri: usize) -> Style {
     m.styles.by_reaction.get(&ri).cloned().unwrap_or_default().over(&m.styles.reactions)
 }
 
-fn regulation_style(m: &Model, ri: usize) -> Style {
-    let own = m.styles.by_reaction.get(&ri).cloned().unwrap_or_default();
-    let style = own.over(&m.styles.regulations).over(&m.styles.reactions);
-    // On a reaction, `route` is about the reaction itself.
-    Style { route: m.styles.regulations.route, ..style }
+/// The style of regulation `g`: its own (if named), then its reaction's colors,
+/// then the `regulations` group. `route` and `via` come only from the regulation
+/// or the group, since on a reaction `route` is about the reaction itself.
+fn regulation_style(m: &Model, g: usize) -> Style {
+    let own = m.styles.by_regulation.get(&g).cloned().unwrap_or_default();
+    let rxn = m.styles.by_reaction.get(&m.regulations[g].rxn).cloned().unwrap_or_default();
+    let group = &m.styles.regulations;
+    let style = own.clone().over(&rxn).over(group).over(&m.styles.reactions);
+    Style { route: own.route.or(group.route), via: own.via.or(group.via), ..style }
+}
+
+/// Does a path between `a` and `b` go around the given side?
+fn goes_via(pts: &[P], a: P, b: P, side: model::Side) -> bool {
+    use model::Side::*;
+    match side {
+        Left => pts.iter().any(|q| q.x < a.x.min(b.x) - 8.0),
+        Right => pts.iter().any(|q| q.x > a.x.max(b.x) + 8.0),
+        Above => pts.iter().any(|q| q.y < a.y.min(b.y) - 8.0),
+        Below => pts.iter().any(|q| q.y > a.y.max(b.y) + 8.0),
+    }
 }
 
 /// A path through `pts` with small rounded corners.
@@ -924,9 +940,10 @@ fn straight_route(
     at: &Junction,
     first: f64,
     one_side: bool,
+    via: Option<model::Side>,
     stop: f64,
     world: &World,
-) -> (Vec<P>, f64) {
+) -> (Vec<P>, f64, bool) {
     // Segments are horizontal and vertical even if the reaction is slanted.
     let snap = |v: P| if v.x.abs() > v.y.abs() { p(v.x.signum(), 0.0) } else { p(0.0, v.y.signum()) };
     let mut options = Vec::new();
@@ -977,14 +994,31 @@ fn straight_route(
         }
     }
     let measure = |pts: &Vec<P>| pts.windows(2).map(|w| world.line_cost(w[0], w[1], &[node])).sum::<f64>();
+    // With `via`, only paths that go around that side are considered, if any do.
+    let mut via_ok = true;
+    if let Some(side) = via {
+        let keep = |list: &mut Vec<(Vec<P>, f64)>| list.retain(|(pts, _)| goes_via(pts, r.c, at.j, side));
+        let (mut o, mut a) = (options.clone(), around.clone());
+        keep(&mut o);
+        keep(&mut a);
+        if o.is_empty() && a.is_empty() {
+            via_ok = false;
+        } else {
+            // A path around the side is what was asked for: try those together.
+            o.extend(a);
+            let pts = best_bounded(o, measure);
+            let cost = measure(&pts);
+            return (pts, cost, true);
+        }
+    }
     let pts = best_bounded(options, measure);
     let cost = measure(&pts);
     if cost < 6.0 || around.is_empty() {
-        return (pts, cost);
+        return (pts, cost, via_ok);
     }
     let other = best_bounded(around, measure);
     let other_cost = measure(&other);
-    if other_cost + 2.0 < cost { (other, other_cost) } else { (pts, cost) }
+    if other_cost + 2.0 < cost { (other, other_cost, via_ok) } else { (pts, cost, via_ok) }
 }
 
 fn is_double(m: &Model, ri: usize) -> bool {
@@ -1000,9 +1034,9 @@ fn route(m: &Model, nodes: &[Node], flow: &Flow, ri: usize, world: &World, taken
     let own: Vec<usize> = from.iter().chain(&to).copied().collect();
     let tail = if is_double(m, ri) { Tip::Arrow } else { Tip::None };
     let clip = |c: Cubic, s: usize| c.leave_rect(nodes[s].rect.grow(ARROW_GAP));
-    let edge_in = |c: Cubic, s: usize| Edge { path: vec![clip(c, s)], regulation: false, rxn: ri, tail, head: Tip::None };
+    let edge_in = |c: Cubic, s: usize| Edge { path: vec![clip(c, s)], regulation: None, rxn: ri, tail, head: Tip::None };
     let edge_out =
-        |c: Cubic, s: usize| Edge { path: vec![clip(c.rev(), s).rev()], regulation: false, rxn: ri, tail: Tip::None, head: Tip::Arrow };
+        |c: Cubic, s: usize| Edge { path: vec![clip(c.rev(), s).rev()], regulation: None, rxn: ri, tail: Tip::None, head: Tip::Arrow };
 
     // Source or sink: a free end, in the least crowded direction.
     if from.is_empty() || to.is_empty() {
@@ -1027,9 +1061,9 @@ fn route(m: &Model, nodes: &[Node], flow: &Flow, ri: usize, world: &World, taken
             });
         }
         edges.push(if source {
-            Edge { path: vec![Cubic::line(free, j)], regulation: false, rxn: ri, tail, head: Tip::None }
+            Edge { path: vec![Cubic::line(free, j)], regulation: None, rxn: ri, tail, head: Tip::None }
         } else {
-            Edge { path: vec![Cubic::line(j, free)], regulation: false, rxn: ri, tail: Tip::None, head: Tip::Arrow }
+            Edge { path: vec![Cubic::line(j, free)], regulation: None, rxn: ri, tail: Tip::None, head: Tip::Arrow }
         });
         return (Junction { j, d, outward: None }, edges);
     }
@@ -1105,7 +1139,7 @@ fn route(m: &Model, nodes: &[Node], flow: &Flow, ri: usize, world: &World, taken
         }
         let j = mean(&apexes);
         for w in apexes.windows(2) {
-            edges.push(Edge { path: vec![Cubic::line(w[0], w[1])], regulation: false, rxn: ri, tail: Tip::None, head: Tip::None });
+            edges.push(Edge { path: vec![Cubic::line(w[0], w[1])], regulation: None, rxn: ri, tail: Tip::None, head: Tip::None });
         }
         let d = (apexes[apexes.len() - 1] - apexes[0]).unit_or(flow.along).normal();
         return (Junction { j, d, outward: None }, edges);
@@ -1199,9 +1233,9 @@ fn route(m: &Model, nodes: &[Node], flow: &Flow, ri: usize, world: &World, taken
                     path[0] = clip(path[0], *s);
                     edges.push(if product {
                         let path = path.iter().rev().map(|c| c.rev()).collect();
-                        Edge { path, regulation: false, rxn: ri, tail: Tip::None, head: Tip::Arrow }
+                        Edge { path, regulation: None, rxn: ri, tail: Tip::None, head: Tip::Arrow }
                     } else {
-                        Edge { path, regulation: false, rxn: ri, tail, head: Tip::None }
+                        Edge { path, regulation: None, rxn: ri, tail, head: Tip::None }
                     });
                 }
                 options.push(((Junction { j, d, outward: Some(side) }, edges), cost));
@@ -1281,9 +1315,9 @@ fn place_cofactors(
             let curve = Cubic(r.c, r.c - n * (v.dot(n) * 0.5), start, j).leave_rect(r.grow(2.0));
             world.add_curve(&curve);
             edges.push(if c.input {
-                Edge { path: vec![curve], regulation: false, rxn: ri, tail, head: Tip::None }
+                Edge { path: vec![curve], regulation: None, rxn: ri, tail, head: Tip::None }
             } else {
-                Edge { path: vec![curve.rev()], regulation: false, rxn: ri, tail: Tip::None, head: Tip::Arrow }
+                Edge { path: vec![curve.rev()], regulation: None, rxn: ri, tail: Tip::None, head: Tip::Arrow }
             });
         }
     }
@@ -1299,6 +1333,7 @@ fn place_regulators(
     cof_side: &[f64],
     world: &mut World,
     edges: &mut Vec<Edge>,
+    warnings: &mut Vec<String>,
 ) {
     let chains = modification_chains(m);
     let chain_of = |s: usize| chains.iter().position(|c| c.contains(&s));
@@ -1351,27 +1386,48 @@ fn place_regulators(
         let r = nodes[node].rect;
         let v = r.c - j;
         let stop = 8.0;
-        let route = regulation_style(m, reg.rxn).route;
+        let style = regulation_style(m, g);
+        let (route, via) = (style.route, style.via);
         let straight = route != Some(model::Route::Curved);
+        let describe = || {
+            let op = if reg.activates { "-o" } else { "-|" };
+            let what = format!("{} {op} {}", m.species[reg.sp].id, m.reactions[reg.rxn].id);
+            reg.name.as_ref().map_or(what.clone(), |n| format!("{n} ({what})"))
+        };
         // A copy is always joined directly. A signal from elsewhere in the network is
         // direct too, unless a routed line would cross clearly less.
         // The routed line is worked out only when it is needed: it is the slow part.
         let mut routed = None;
-        let route_it = || straight_route(r, node, &junctions[reg.rxn], first, paired(m, reg.rxn), stop, world);
+        let route_it = || straight_route(r, node, &junctions[reg.rxn], first, paired(m, reg.rxn), via, stop, world);
+        // `via` asks for a routed line; `route: direct` for a straight one.
         let direct = !m.species[reg.sp].main
-            || (is_signal[g] && route.is_none() && {
+            || route == Some(model::Route::Direct)
+            || (is_signal[g] && route.is_none() && via.is_none() && {
                 let n = d.normal() * if v.dot(d.normal()) < 0.0 { -1.0 } else { 1.0 };
                 let slide = (v.dot(d) * 0.35).clamp(-13.0, 13.0);
                 let line = Cubic::line(r.c, j + n * stop + d * slide).leave_rect(r.grow(2.0));
                 let cost = world.curve_cost(&line, &[node]);
                 cost < 6.0 || {
-                    let (pts, c) = route_it();
+                    let (pts, c, _) = route_it();
                     routed = Some(pts);
                     !straight || cost <= c + 4.0
                 }
             });
+        if direct && via.is_some() && m.species[reg.sp].main {
+            warnings.push(format!("'via' is ignored for {}, which is drawn as a direct line", describe()));
+        }
         let mut path = if !direct && straight {
-            rounded(&routed.unwrap_or_else(|| route_it().0))
+            let pts = match routed {
+                Some(pts) => pts,
+                None => {
+                    let (pts, _, via_ok) = route_it();
+                    if !via_ok {
+                        warnings.push(format!("no route for {} goes around the side asked for with 'via'", describe()));
+                    }
+                    pts
+                }
+            };
+            rounded(&pts)
         } else if direct {
             let n = d.normal() * if v.dot(d.normal()) < 0.0 { -1.0 } else { 1.0 };
             let slide = (v.dot(d) * 0.35).clamp(-13.0, 13.0);
@@ -1392,12 +1448,20 @@ fn place_regulators(
                     options.push((c, world.curve_cost(&c, &[node]) + k as f64 + w * 0.01));
                 }
             }
+            if let Some(side) = via {
+                let fits = |c: &Cubic| goes_via(&c.samples().collect::<Vec<_>>(), r.c, j, side);
+                if options.iter().any(|(c, _)| fits(c)) {
+                    options.retain(|(c, _)| fits(c));
+                } else {
+                    warnings.push(format!("no route for {} goes around the side asked for with 'via'", describe()));
+                }
+            }
             vec![best(options)]
         };
         path[0] = path[0].leave_rect(r.grow(2.0));
         path.iter().for_each(|c| world.add_curve(c));
         let head = if reg.activates { Tip::Circle } else { Tip::Bar };
-        edges.push(Edge { path, regulation: true, rxn: reg.rxn, tail: Tip::None, head });
+        edges.push(Edge { path, regulation: Some(g), rxn: reg.rxn, tail: Tip::None, head });
     }
 }
 
@@ -1508,16 +1572,19 @@ pub fn layout(m: &Model) -> Result<Output, Vec<Diag>> {
     apply_places(m, &mut nodes, Some(&junctions))?;
     world.rects.extend(nodes.iter().enumerate().skip(ns).filter(|(_, n)| n.placed).map(|(i, n)| (i, n.rect)));
     let cof_side = place_cofactors(m, &mut nodes, &cofactors, &junctions, &mut world, &mut edges);
-    place_regulators(m, &mut nodes, &regulators, &junctions, &cof_side, &mut world, &mut edges);
+    let mut warnings = Vec::new();
+    place_regulators(m, &mut nodes, &regulators, &junctions, &cof_side, &mut world, &mut edges, &mut warnings);
 
     let mut scene = Scene::default();
-    let mut warnings = Vec::new();
     // Labels are placed first so that compartments can enclose them, but drawn last.
     let mut labels = Scene::default();
     let label_boxes = draw_labels(m, &nodes, &junctions, &cof_side, &mut world, &mut labels);
     draw_compartments(m, &nodes, &edges, &label_boxes, &mut scene, &mut warnings);
     for e in &edges {
-        let st = if e.regulation { regulation_style(m, e.rxn) } else { reaction_style(m, e.rxn) };
+        let st = match e.regulation {
+            Some(g) => regulation_style(m, g),
+            None => reaction_style(m, e.rxn),
+        };
         draw_edge(e, st.stroke.as_deref().unwrap_or(INK), st.width.unwrap_or(1.4), &mut scene);
     }
     nodes.iter().filter(|n| n.placed).for_each(|n| draw_node(n, &mut scene));

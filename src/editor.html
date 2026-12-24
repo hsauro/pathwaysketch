@@ -119,7 +119,8 @@ const TOKEN = "__TOKEN__";
 const FILE = "__FILE__";
 const $ = id => document.getElementById(id);
 const source = $("source"), gutter = $("gutter"), messages = $("messages"), preview = $("preview"), page = $("page");
-let saved = "", zoom = null, fitWidth = true, natural = null, timer = null, busy = false, again = false, errorLines = new Set();
+// The text as last loaded or saved: only typing after that counts as unsaved.
+let baseline = "", zoom = null, fitWidth = true, natural = null, timer = null, busy = false, again = false, errorLines = new Set();
 
 function api(path, body, binary) {
   const sep = path.includes("?") ? "&" : "?";
@@ -131,7 +132,7 @@ function api(path, body, binary) {
     });
 }
 
-function setDirty() { $("dirty").classList.toggle("on", source.value !== saved); }
+function setDirty() { $("dirty").classList.toggle("on", source.value !== baseline); }
 
 function drawGutter() {
   const n = source.value.split("\n").length;
@@ -216,7 +217,7 @@ function changed() {
 async function save() {
   try {
     await api("/save", source.value);
-    saved = source.value;
+    baseline = source.value;
     setDirty();
     say([{ kind: "info", text: "Saved " + FILE }]);
     setTimeout(render, 1500);
@@ -226,8 +227,9 @@ async function save() {
 }
 
 function replaceText(text, note) {
-  if (source.value !== saved && !confirm("Replace the script? Unsaved changes will be lost.")) return false;
+  if (source.value !== baseline && !confirm("Replace the script? Your edits will be lost.")) return false;
   source.value = text;
+  baseline = text;
   zoom = null;
   changed();
   if (note) say([{ kind: "info", text: note }]);
@@ -247,7 +249,7 @@ source.addEventListener("keydown", e => {
 document.addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(); }
 });
-window.addEventListener("beforeunload", e => { if (source.value !== saved) { e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("beforeunload", e => { if (source.value !== baseline) { e.preventDefault(); e.returnValue = ""; } });
 window.addEventListener("resize", () => { if (zoom !== null && natural) applyZoom(); });
 
 $("save").onclick = save;
@@ -331,8 +333,8 @@ let examples = [];
   document.title = "PathwaySketch - " + FILE.replace(/^.*[\\/]/, "");
   examples = JSON.parse(await api("/examples"));
   examples.forEach((ex, i) => $("examples").add(new Option(ex.name, i)));
-  saved = await api("/source");
-  source.value = saved;
+  baseline = await api("/source");
+  source.value = baseline;
   drawGutter();
   render();
 })();

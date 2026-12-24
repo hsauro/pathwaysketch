@@ -36,6 +36,13 @@ impl Line {
     fn expected<T>(&self, what: &str) -> R<T> {
         Err(Diag::new(self.pos(), format!("expected {what}, found {}", describe(self.peek()))))
     }
+    /// Is the token `k` places ahead a regulation arrow? Some(true) for `-o`.
+    fn op_at(&self, k: usize) -> Option<bool> {
+        match self.toks.get(self.i + k).map(|t| &t.0) {
+            Some(Tok::Sym(op @ ("-|" | "-o"))) => Some(*op == "-o"),
+            _ => None,
+        }
+    }
     fn is(&self, sym: &str) -> bool {
         matches!(self.peek(), Some(Tok::Sym(s)) if *s == sym)
     }
@@ -204,13 +211,21 @@ impl Line {
     fn statement(&mut self) -> R<Stmt> {
         // The second token decides first, so that a name such as 'place' or
         // 'cycle' can still be used for a species or reaction.
+        // `name: A -o R` is a named regulation, as in Antimony.
+        if let (Some(Tok::Sym(":")), Some(activates)) = (self.peek2(), self.op_at(3)) {
+            let name = Some(self.name("a name")?);
+            self.i += 1;
+            let species = self.name("a species name")?;
+            self.i += 1;
+            return Ok(Stmt::Regulation { name, species, activates, reaction: self.name("a reaction name")? });
+        }
         match self.peek2() {
             Some(Tok::Sym(":")) => return self.reaction(),
             Some(Tok::Sym(op @ ("-|" | "-o"))) => {
                 let activates = *op == "-o";
                 let species = self.name("a species name")?;
                 self.i += 1;
-                return Ok(Stmt::Regulation { species, activates, reaction: self.name("a reaction name")? });
+                return Ok(Stmt::Regulation { name: None, species, activates, reaction: self.name("a reaction name")? });
             }
             Some(Tok::Sym("=")) => {
                 let name = self.name("a name")?;

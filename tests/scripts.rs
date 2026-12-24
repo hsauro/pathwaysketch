@@ -200,7 +200,7 @@ fn feedforward_is_straight_unless_curved_is_asked_for() {
     let l = line("style regulations { route: curved }");
     assert_eq!((l.matches(" L").count(), l.matches(" C").count()), (0, 1), "{l}");
     assert!(line("style regulations { stroke: teal }").contains("teal"));
-    assert!(errors("R: A => B\nstyle regulations { route: wavy }").contains("'route' must be straight or curved"));
+    assert!(errors("R: A => B\nstyle regulations { route: wavy }").contains("'route' must be straight, curved or direct"));
 }
 
 #[test]
@@ -576,4 +576,36 @@ fn the_phosphatase_line_does_not_cross_the_phosphotransfer() {
             }
         }
     }
+}
+
+#[test]
+fn named_regulations_can_be_styled_and_exported() {
+    let body = "R1: A => B\nR2: B => C\nR3: C => D\nfb: D -| R1\n";
+    // Exported with its name.
+    let ant = to_antimony(&wrap(body)).unwrap();
+    assert!(ant.contains("  fb: D -| R1;\n"), "{ant}");
+    // via: the line goes around the side asked for.
+    let x_of = |style: &str| -> (f64, f64) {
+        let s = svg(&format!("{body}style fb {{ stroke: teal; {style} }}"));
+        let line = s.lines().find(|l| l.contains("<path") && l.contains("teal")).unwrap().to_string();
+        let nums: Vec<f64> = line.split('"').nth(1).unwrap().replace(['M', 'L', 'C'], " ")
+            .split_whitespace().map(|v| v.parse().unwrap()).collect();
+        let xs: Vec<f64> = nums.iter().step_by(2).copied().collect();
+        let a = text_at(&s, "A", 0).0;
+        (xs.iter().cloned().fold(f64::MAX, f64::min) - a, xs.iter().cloned().fold(f64::MIN, f64::max) - a)
+    };
+    assert!(x_of("route: straight; via: left").0 < -20.0);
+    assert!(x_of("route: straight; via: right").1 > 20.0);
+    // direct: one straight piece.
+    let s = svg(&format!("{body}style fb {{ stroke: teal; route: direct }}"));
+    let line = s.lines().find(|l| l.contains("<path") && l.contains("teal")).unwrap();
+    assert!(line.matches(" L").count() == 1 && !line.contains(" C"), "{line}");
+    // Errors.
+    assert!(errors(&format!("{body}style R1 {{ route: direct }}")).contains("'route: direct' applies to regulations"));
+    assert!(errors(&format!("{body}style R1 {{ via: left }}")).contains("'via' applies to regulations"));
+    assert!(errors(&format!("{body}style fb {{ via: up }}")).contains("'via' must be left, right, above or below"));
+    assert!(errors("R1: A => B\nR1: A -| R1").contains("'R1' is defined twice"));
+    // Imported named interactions keep their names.
+    let script = pathwaysketch::antimony_to_script("model m\n J: A => B;\n i1: I -| J;\n species I;\nend\n", &Default::default()).unwrap();
+    assert!(script.contains("  i1: I -| J\n"), "{script}");
 }
