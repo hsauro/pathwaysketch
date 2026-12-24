@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210.34" height="268.24" viewBox="-20 -136.8 210.34 268.24" font-family="Helvetica, Arial, sans-serif">
+  <path d="M32.67 -3.57 C45.31 -13.95 58.84 -20.2 81.92 -20.2" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M81.92 -20.2 C101.74 -20.2 114.51 -15.59 125.73 -7.72" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="130.64,-4 126.07,-12.38 121.46,-6.6" fill="#333333"/>
+  <path d="M130.64 31.6 C118.15 41.72 104.68 47.8 81.92 47.8" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M81.92 47.8 C61.77 47.8 48.91 43.04 37.55 34.92" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="32.67,31.17 37.18,39.58 41.84,33.83" fill="#333333"/>
+  <path d="M58.01 -52.2 C58.49 -35.05 61.63 -20.2 81.92 -20.2" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M81.92 -20.2 C99.73 -20.2 104.33 -31.65 105.51 -46.05" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="105.83,-52.2 101.85,-43.53 109.23,-43.28" fill="#333333"/>
+  <path d="M81.92 47.8 C64.11 47.8 59.52 59.25 58.33 73.65" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="58.01,79.8 62,71.13 54.61,70.88" fill="#333333"/>
+  <path d="M81.92 -87.2 L81.92 -36" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="81.92" cy="-32.1" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <path d="M108.26 81.84 L97.85 62.66" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="95.99" cy="59.23" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <rect x="0" y="0" width="28.67" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="14.34" y="18.35" font-size="13" text-anchor="middle" fill="#111111">X</text>
+  <rect x="128.67" y="0" width="41.67" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="149.51" y="18.35" font-size="13" text-anchor="middle" fill="#111111">X-P</text>
+  <text x="57.92" y="-57.95" font-size="11" text-anchor="middle" fill="#111111">ATP</text>
+  <text x="105.92" y="-57.95" font-size="11" text-anchor="middle" fill="#111111">ADP</text>
+  <text x="57.92" y="93.25" font-size="11" text-anchor="middle" fill="#111111">Pi</text>
+  <rect x="52.05" y="-116.8" width="59.74" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="81.92" y="-98.45" font-size="13" text-anchor="middle" fill="#111111">Kinase</text>
+  <rect x="68.88" y="83.84" width="95.88" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="116.82" y="102.19" font-size="13" text-anchor="middle" fill="#111111">Phosphatase</text>
+  <text x="81.92" y="-4.85" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">Kin</text>
+  <text x="81.92" y="40.15" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">Phos</text>
+</svg>

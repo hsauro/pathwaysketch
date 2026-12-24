@@ -534,3 +534,17 @@ fn signaling_cycles_form_rows_and_cascades_go_down() {
     let xs: Vec<f64> = ["G6P", "F6P", "F16BP", "GAP"].iter().map(|t| text_at(&s, t, 0).0).collect();
     assert!(xs.iter().all(|x| (x - xs[0]).abs() < 0.1), "{xs:?}");
 }
+
+#[test]
+fn a_phosphotransfer_joins_two_cycles() {
+    let s = svg("Auto: EnvZ => EnvZp\nTrans: EnvZp + OmpR => EnvZ + OmpRp\nDephos: OmpRp => OmpR\nstyle Trans { stroke: teal }");
+    let at = |t: &str| text_at(&s, t, 0);
+    // Two rows, in the order the steps are written, the sensor above.
+    assert!((at("EnvZ").1 - at("EnvZp").1).abs() < 0.1 && (at("OmpR").1 - at("OmpRp").1).abs() < 0.1);
+    assert!(at("EnvZ").0 < at("EnvZp").0 && at("OmpR").0 < at("OmpRp").0, "{s}");
+    assert!(at("EnvZ").1 < at("OmpR").1);
+    // The transfer: two arcs (each two curve pieces) and one straight link.
+    let teal: Vec<&str> = s.lines().filter(|l| l.contains("<path") && l.contains("teal")).collect();
+    assert_eq!(teal.len(), 5, "{teal:?}");
+    assert_eq!(teal.iter().filter(|l| l.contains(" L") && !l.contains(" C")).count(), 1);
+}

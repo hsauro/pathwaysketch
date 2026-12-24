@@ -455,6 +455,27 @@ end
 
 ![A MAPK cascade](img/mapk.svg)
 
+A reaction that moves two species at once, such as the phosphate transfer of a
+bacterial two-component system (`EnvZp + OmpR => EnvZ + OmpRp`), counts as a step
+of both cycles. It is drawn as two facing arcs, one in each cycle, joined by a link:
+
+<!-- figure: two-component -->
+```
+pathway TwoComponent
+  Auto:   EnvZ => EnvZp [ATP => ADP]
+  Trans:  EnvZp + OmpR => EnvZ + OmpRp
+  Dephos: OmpRp => OmpR [=> Pi]
+  Osm -o Auto
+  EnvZ -o Dephos
+  style species { fill: #DCEBFA }
+end
+```
+
+![A two-component system](img/two-component.svg)
+
+More signaling examples are in the `examples` folder and in the editor's Examples
+menu: Ras to ERK, an ultrasensitive switch, the mitotic trigger, and cAMP with PKA.
+
 A pair of opposite reactions inside a metabolic pathway, such as PFK and FBPase
 between F6P and F16BP, is also drawn as two arcs, but stays in the flow of the
 pathway.

@@ -1,0 +1,38 @@
+// Growth-factor signaling: an activated receptor switches Ras on (GDP to GTP,
+// through SOS), Ras-GTP starts the Raf/MEK/ERK cascade, and active ERK feeds
+// back to switch the receptor signal off.
+pathway RasERK
+  Ract:  EGFR => EGFRa
+  Rdeac: EGFRa => EGFR
+  GEF:   RasGDP => RasGTP [GTP => GDP]
+  GAP:   RasGTP => RasGDP [=> Pi]
+  R1:    Raf => Rafa
+  R2:    Rafa => Raf
+  M1:    MEK => MEKp
+  M2:    MEKp => MEKpp
+  M3:    MEKpp => MEKp
+  M4:    MEKp => MEK
+  E1:    ERK => ERKp
+  E2:    ERKp => ERKpp
+  E3:    ERKpp => ERKp
+  E4:    ERKp => ERK
+
+  EGF -o Ract
+  EGFRa -o GEF
+  RasGTP -o R1
+  Rafa -o M1
+  Rafa -o M2
+  MEKpp -o E1
+  MEKpp -o E2
+  ERKpp -| GEF
+
+  EGFRa is "EGFR*"
+  RasGDP is "Ras-GDP"
+  RasGTP is "Ras-GTP"
+  Rafa is "Raf*"
+  MEKp is "MEK-P"
+  MEKpp is "MEK-PP"
+  ERKp is "ERK-P"
+  ERKpp is "ERK-PP"
+  style species { fill: #DCEBFA }
+end

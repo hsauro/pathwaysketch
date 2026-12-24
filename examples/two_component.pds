@@ -1,0 +1,15 @@
+// A bacterial two-component system (EnvZ/OmpR). The sensor kinase phosphorylates
+// itself, passes the phosphate to the response regulator, and also acts as the
+// phosphatase that removes it.
+pathway TwoComponent
+  Auto:   EnvZ => EnvZp [ATP => ADP]
+  Trans:  EnvZp + OmpR => EnvZ + OmpRp
+  Dephos: OmpRp => OmpR [=> Pi]
+  Osm -o Auto
+  EnvZ -o Dephos
+
+  Osm is "Osmolarity"
+  EnvZp is "EnvZ-P"
+  OmpRp is "OmpR-P"
+  style species { fill: #DCEBFA }
+end

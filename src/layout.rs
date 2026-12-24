@@ -371,10 +371,31 @@ fn uni_uni(r: &model::Reaction) -> Option<(usize, usize)> {
 }
 
 /// Is reaction `ri` one of a pair that undo each other, such as a phosphorylation
-/// and its dephosphorylation? Such pairs are drawn as two arcs.
+/// and its dephosphorylation? Such pairs are drawn as two arcs. The other half
+/// may have more species, as a phosphotransfer `XP + Y => X + YP` undoes `X => XP`.
 fn paired(m: &Model, ri: usize) -> bool {
     let Some((a, b)) = uni_uni(&m.reactions[ri]) else { return false };
-    m.reactions.iter().enumerate().any(|(i, r)| i != ri && uni_uni(r) == Some((b, a)))
+    let has = |list: &[Part], s: usize| list.iter().any(|q| q.sp == s);
+    m.reactions.iter().enumerate().any(|(i, r)| i != ri && has(&r.reactants, b) && has(&r.products, a))
+}
+
+/// The steps of modification cycles that reaction `ri` takes part in: species
+/// pairs (from, to). A paired one-to-one reaction is one step; a reaction with
+/// more species contributes each move that a one-to-one reaction undoes.
+fn cycle_steps(m: &Model, ri: usize) -> Vec<(usize, usize)> {
+    let r = &m.reactions[ri];
+    if let Some((a, b)) = uni_uni(r) {
+        return if paired(m, ri) { vec![(a, b)] } else { vec![] };
+    }
+    let mut steps = Vec::new();
+    for a in distinct(&r.reactants) {
+        for b in distinct(&r.products) {
+            if a != b && m.reactions.iter().any(|o| uni_uni(o) == Some((b, a))) {
+                steps.push((a, b));
+            }
+        }
+    }
+    steps
 }
 
 /// Species linked to each other only by pairs of opposite reactions, such as
@@ -387,24 +408,26 @@ fn modification_chains(m: &Model) -> Vec<Vec<usize>> {
             || m.aligns.iter().any(|a| a.members.contains(&s))
             || m.places.iter().any(|p| p.sp == s)
     };
-    // Every main reaction of an eligible species belongs to a pair.
-    let touches = |s: usize| {
-        m.reactions.iter().enumerate().filter(move |(_, r)| r.reactants.iter().chain(&r.products).any(|q| q.sp == s))
-    };
+    // Every main reaction of an eligible species is a step of a cycle for it.
+    let steps: Vec<Vec<(usize, usize)>> = (0..m.reactions.len()).map(|i| cycle_steps(m, i)).collect();
     let eligible: Vec<bool> = (0..ns)
-        .map(|s| m.species[s].main && !fixed(s) && touches(s).all(|(i, _)| paired(m, i)))
+        .map(|s| {
+            let in_step = |i: usize| steps[i].iter().any(|&(a, b)| a == s || b == s);
+            let touches = |r: &model::Reaction| r.reactants.iter().chain(&r.products).any(|q| q.sp == s);
+            m.species[s].main
+                && !fixed(s)
+                && m.reactions.iter().enumerate().all(|(i, r)| !touches(r) || in_step(i))
+        })
         .collect();
     let mut next: Vec<Vec<usize>> = vec![vec![]; ns];
-    for r in &m.reactions {
-        if let Some((a, b)) = uni_uni(r) {
-            if eligible[a] && eligible[b] && !next[a].contains(&b) {
-                next[a].push(b);
-                next[b].push(a);
-            }
+    for &(a, b) in steps.iter().flatten() {
+        if eligible[a] && eligible[b] && !next[a].contains(&b) {
+            next[a].push(b);
+            next[b].push(a);
         }
     }
     // The first reaction in the script that starts at a species sets which end comes first.
-    let first_use = |s: usize| m.reactions.iter().position(|r| uni_uni(r).is_some_and(|(a, _)| a == s));
+    let first_use = |s: usize| steps.iter().position(|st| st.iter().any(|&(a, _)| a == s));
     let mut seen = vec![false; ns];
     let mut chains = Vec::new();
     for s in 0..ns {
@@ -1010,6 +1033,37 @@ fn route(m: &Model, nodes: &[Node], flow: &Flow, ri: usize, world: &World, taken
         return (Junction { j, d, outward: Some(outward) }, edges);
     }
 
+    // A transfer between modification cycles, such as XP + Y => X + YP: each move
+    // is an arc that bulges towards the middle, and a link joins the two arcs.
+    let steps = cycle_steps(m, ri);
+    let covered = own.iter().all(|s| steps.iter().any(|&(a, b)| a == *s || b == *s));
+    if steps.len() >= 2 && covered {
+        let middle = mean(&centers(&own));
+        let mut apexes = Vec::new();
+        let mut edges = Vec::new();
+        for &(sa, sb) in &steps {
+            let (qa, qb) = (at(&sa), at(&sb));
+            let u = (qb - qa).unit_or(flow.across);
+            let mut n = u.normal();
+            if n.dot(middle - (qa + qb) * 0.5) < 0.0 {
+                n = n * -1.0;
+            }
+            let apex = (qa + qb) * 0.5 + n * BOW;
+            let l = (apex - qa).len();
+            let first = Cubic(qa, qa + (apex - qa) * 0.3 + n * (BOW * 0.3), apex - u * (l * 0.45), apex);
+            let second = Cubic(apex, apex + u * (l * 0.45), qb + (apex - qb) * 0.3 + n * (BOW * 0.3), qb);
+            edges.push(edge_in(first, sa));
+            edges.push(edge_out(second, sb));
+            apexes.push(apex);
+        }
+        let j = mean(&apexes);
+        for w in apexes.windows(2) {
+            edges.push(Edge { path: vec![Cubic::line(w[0], w[1])], regulation: false, rxn: ri, tail: Tip::None, head: Tip::None });
+        }
+        let d = (apexes[apexes.len() - 1] - apexes[0]).unit_or(flow.along).normal();
+        return (Junction { j, d, outward: None }, edges);
+    }
+
     let a = mean(&centers(&from));
     // A species on both sides (autocatalysis) says nothing about the direction.
     let new: Vec<P> = to.iter().filter(|s| !from.contains(s)).map(at).collect();
@@ -1199,7 +1253,18 @@ fn place_regulators(
     world: &mut World,
     edges: &mut Vec<Edge>,
 ) {
-    let is_signal = signals(m);
+    let chains = modification_chains(m);
+    let chain_of = |s: usize| chains.iter().position(|c| c.contains(&s));
+    let is_signal: Vec<bool> = signals(m)
+        .into_iter()
+        .zip(&m.regulations)
+        .map(|(is, g)| {
+            let r = &m.reactions[g.rxn];
+            let other_row = chain_of(g.sp).is_some()
+                && r.reactants.iter().chain(&r.products).all(|q| chain_of(q.sp).is_some_and(|c| Some(c) != chain_of(g.sp)));
+            is || (g.activates && other_row)
+        })
+        .collect();
     // Fixed copies first, then free copies, then species in the main flow.
     let mut order: Vec<usize> = (0..regulators.len()).collect();
     order.sort_by_key(|g| (m.species[m.regulations[*g].sp].main, !nodes[regulators[*g]].placed));
@@ -1208,6 +1273,8 @@ fn place_regulators(
         let Junction { j, d, outward } = junctions[reg.rxn];
         // Prefer the side without cofactors.
         let first = match (cof_side[reg.rxn], outward) {
+            // Arcs of a modification cycle: everything comes in from outside.
+            (_, Some(o)) if paired(m, reg.rxn) => o,
             (0.0, Some(o)) => o,
             (0.0, None) => -1.0,
             (s, _) => -s,

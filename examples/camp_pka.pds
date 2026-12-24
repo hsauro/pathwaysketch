@@ -1,0 +1,21 @@
+// cAMP signaling: a hormone-bound receptor activates the G protein Gs, active Gs
+// turns on adenylyl cyclase, cAMP activates PKA, and phosphodiesterase breaks
+// cAMP down.
+pathway cAMPSignaling
+  Gon:  GsGDP => GsGTP [GTP => GDP]
+  Goff: GsGTP => GsGDP [=> Pi]
+  AC:   => cAMP [ATP => PPi]
+  PDE:  cAMP => AMP
+  Pon:  PKA => PKAa
+  Poff: PKAa => PKA
+
+  HR -o Gon
+  GsGTP -o AC
+  cAMP -o Pon
+
+  HR is "Hormone-receptor"
+  GsGDP is "Gs-GDP"
+  GsGTP is "Gs-GTP"
+  PKAa is "PKA*"
+  style species { fill: #DCEBFA }
+end

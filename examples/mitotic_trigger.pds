@@ -1,0 +1,22 @@
+// The mitotic trigger: Cdc2 is held inactive by Wee1 and released by Cdc25.
+// Active Cdc2 inactivates Wee1 and activates Cdc25, two positive feedback
+// loops that make entry into mitosis an all-or-none switch.
+pathway MitoticTrigger
+  Inh:   Cdc2 => Cdc2p        // Wee1 adds the inhibitory phosphate
+  Rel:   Cdc2p => Cdc2        // Cdc25 removes it
+  WOff:  Wee1 => Wee1p
+  WOn:   Wee1p => Wee1
+  COn:   Cdc25 => Cdc25p
+  COff:  Cdc25p => Cdc25
+
+  Wee1 -o Inh
+  Cdc25p -o Rel
+  Cdc2 -o WOff
+  Cdc2 -o COn
+
+  Cdc2 is "Cdc2 (active)"
+  Cdc2p is "Cdc2-P (inactive)"
+  Wee1p is "Wee1-P (inactive)"
+  Cdc25p is "Cdc25-P (active)"
+  style species { fill: #DCEBFA }
+end

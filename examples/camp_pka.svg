@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="644.61" height="475.3" viewBox="-20 -136.8 644.61 475.3" font-family="Helvetica, Arial, sans-serif">
+  <path d="M58.4 -4 C74.31 -14.12 91.44 -20.2 118.75 -20.2" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M118.75 -20.2 C143.08 -20.2 159.33 -15.38 173.82 -7.18" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="179.1,-4 173.61,-11.81 169.68,-5.55" fill="#333333"/>
+  <path d="M179.1 31.6 C163.2 41.72 146.07 47.8 118.75 47.8" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M118.75 47.8 C94.43 47.8 78.18 42.98 63.68 34.78" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="58.4,31.6 63.89,39.41 67.82,33.15" fill="#333333"/>
+  <path d="M384.12 -40 C384.12 -27.94 384.12 -19.25 384.12 -10.16" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="384.12,-4 387.82,-12.8 380.42,-12.8" fill="#333333"/>
+  <path d="M384.12 -80 L384.12 -40" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M375.62 31.6 L323.78 140.1" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M323.78 140.1 L274.6 243.04" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="271.94,248.6 279.07,242.25 272.4,239.07" fill="#333333"/>
+  <path d="M451.41 248.6 C465.28 238.48 480.23 232.4 504.8 232.4" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M504.8 232.4 C526.41 232.4 540.58 237.1 553.11 245.12" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="558.19,248.6 553.21,240.46 548.89,246.46" fill="#333333"/>
+  <path d="M558.19 284.2 C544.33 294.32 529.37 300.4 504.8 300.4" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M504.8 300.4 C483.19 300.4 469.03 295.7 456.49 287.68" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="451.41,284.2 456.39,292.34 460.71,286.34" fill="#333333"/>
+  <path d="M94.84 -52.2 C95.33 -35.05 98.46 -20.2 118.75 -20.2" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M118.75 -20.2 C136.57 -20.2 141.16 -31.65 142.34 -46.05" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="142.66,-52.2 138.68,-43.53 146.07,-43.28" fill="#333333"/>
+  <path d="M118.75 47.8 C100.94 47.8 96.35 59.25 95.16 73.65" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="94.84,79.8 98.83,71.13 91.44,70.88" fill="#333333"/>
+  <path d="M416.12 -64.01 C398.58 -63.67 384.12 -60.66 384.12 -40" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M384.12 -40 C384.12 -21.98 395.42 -17.45 409.97 -16.34" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="416.12,-16.05 407.43,-20 407.22,-12.61" fill="#333333"/>
+  <path d="M118.75 -87.2 L118.75 -36" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="118.75" cy="-32.1" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <path d="M202.95 -2 L202.95 -32 C202.95 -36.4 206.55 -40 210.95 -40 L368.32 -40" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="372.22" cy="-40" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <path d="M392.2 29.6 L488.25 217.46" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="490.03" cy="220.93" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <rect x="0" y="0" width="69.11" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="34.56" y="18.35" font-size="13" text-anchor="middle" fill="#111111">Gs-GDP</text>
+  <rect x="169.11" y="0" width="67.67" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="202.95" y="18.35" font-size="13" text-anchor="middle" fill="#111111">Gs-GTP</text>
+  <rect x="356.78" y="0" width="54.67" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="384.12" y="18.35" font-size="13" text-anchor="middle" fill="#111111">cAMP</text>
+  <rect x="239.35" y="252.6" width="48.17" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="263.44" y="270.95" font-size="13" text-anchor="middle" fill="#111111">AMP</text>
+  <rect x="407.52" y="252.6" width="46.01" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="430.53" y="270.95" font-size="13" text-anchor="middle" fill="#111111">PKA</text>
+  <rect x="553.54" y="252.6" width="51.07" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="579.07" y="270.95" font-size="13" text-anchor="middle" fill="#111111">PKA*</text>
+  <text x="94.75" y="-57.95" font-size="11" text-anchor="middle" fill="#111111">GTP</text>
+  <text x="142.75" y="-57.95" font-size="11" text-anchor="middle" fill="#111111">GDP</text>
+  <text x="94.75" y="93.25" font-size="11" text-anchor="middle" fill="#111111">Pi</text>
+  <text x="430.82" y="-60.15" font-size="11" text-anchor="middle" fill="#111111">ATP</text>
+  <text x="428.68" y="-12.15" font-size="11" text-anchor="middle" fill="#111111">PPi</text>
+  <rect x="56.02" y="-116.8" width="125.47" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="118.75" y="-98.45" font-size="13" text-anchor="middle" fill="#111111">Hormone-receptor</text>
+  <text x="118.75" y="-4.85" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">Gon</text>
+  <text x="118.75" y="40.15" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">Goff</text>
+  <text x="370.48" y="-50.15" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">AC</text>
+  <text x="340.54" y="151.96" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">PDE</text>
+  <text x="504.8" y="224.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">Pon</text>
+  <text x="504.8" y="315.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">Poff</text>
+</svg>

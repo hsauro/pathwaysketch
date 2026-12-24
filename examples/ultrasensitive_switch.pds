@@ -1,0 +1,13 @@
+// A single phosphorylation cycle (Goldbeter-Koshland). When both enzymes work
+// near saturation, the fraction of Xp switches sharply with the kinase level.
+pathway UltrasensitiveSwitch
+  Kin:  X => Xp [ATP => ADP]  ; Vk*E1*X/(Km1 + X)
+  Phos: Xp => X [=> Pi]       ; Vp*E2*Xp/(Km2 + Xp)
+  E1 -o Kin
+  E2 -o Phos
+
+  E1 is "Kinase"
+  E2 is "Phosphatase"
+  Xp is "X-P"
+  style species { fill: #DCEBFA }
+end
