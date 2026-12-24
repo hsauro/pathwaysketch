@@ -31,14 +31,14 @@
   <polygon points="221.23,493.8 226.05,502.04 230.48,496.12" fill="#333333"/>
   <path d="M108.65 -62.2 L108.65 -36" fill="none" stroke="#333333" stroke-width="1.4"/>
   <circle cx="108.65" cy="-32.1" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
-  <path d="M154.84 13.8 L119.18 13.8 C114.78 13.8 111.18 17.4 111.18 21.8 L111.18 216.6" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <circle cx="111.18" cy="220.5" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
-  <path d="M222.91 13.8 L258.58 13.8 C262.98 13.8 266.58 17.4 266.58 21.8 L266.58 216.6" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <circle cx="266.58" cy="220.5" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
-  <path d="M312.77 266.4 L280.72 266.4 C276.32 266.4 272.72 270 272.72 274.4 L272.72 426.2" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <circle cx="272.72" cy="430.1" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
-  <path d="M379.4 266.4 L411.45 266.4 C415.85 266.4 419.45 270 419.45 274.4 L419.45 426.2" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <circle cx="419.45" cy="430.1" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <path d="M184.02 29.6 L126.47 216.94" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="125.32" cy="220.67" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <path d="M193.73 29.6 L251.29 216.94" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="252.43" cy="220.67" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <path d="M340.39 282.2 L288.36 426.66" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="287.04" cy="430.33" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <path d="M351.77 282.2 L403.8 426.66" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="405.13" cy="430.33" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
   <path d="M494.62 460.2 L494.62 -44.2 C494.62 -48.6 491.02 -52.2 486.62 -52.2 L128.65 -52.2 C124.25 -52.2 120.65 -48.6 120.65 -44.2 L120.65 -28.2" fill="none" stroke="#333333" stroke-width="1.4"/>
   <path d="M127.05 -28.2 L114.25 -28.2" fill="none" stroke="#333333" stroke-width="2.1"/>
   <rect x="0" y="0" width="56.84" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
@@ -60,13 +60,13 @@
   <rect x="87.09" y="-91.8" width="43.11" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
   <text x="108.65" y="-73.45" font-size="13" text-anchor="middle" fill="#111111">Ras</text>
   <text x="94.65" y="-27.85" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P1</text>
-  <text x="122.65" y="63.15" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">D1</text>
-  <text x="97.18" y="224.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P2</text>
-  <text x="252.58" y="224.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P3</text>
-  <text x="252.58" y="315.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">D2</text>
+  <text x="108.65" y="63.15" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">D1</text>
+  <text x="111.18" y="224.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P2</text>
+  <text x="266.58" y="224.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P3</text>
+  <text x="266.58" y="315.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">D2</text>
   <text x="111.18" y="315.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">D3</text>
-  <text x="258.72" y="434.35" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P4</text>
-  <text x="405.45" y="434.35" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P5</text>
+  <text x="272.72" y="434.35" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P4</text>
+  <text x="419.45" y="434.35" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P5</text>
   <text x="419.45" y="525.35" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">D4</text>
   <text x="272.72" y="525.35" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">D5</text>
 </svg>

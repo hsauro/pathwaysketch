@@ -31,14 +31,14 @@
   <polygon points="254.96,493.8 260.33,501.69 264.35,495.49" fill="#333333"/>
   <path d="M127.43 -62.2 L127.43 -36" fill="none" stroke="#333333" stroke-width="1.4"/>
   <circle cx="127.43" cy="-32.1" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
-  <path d="M172.18 13.8 L125.06 13.8 C120.66 13.8 117.06 17.4 117.06 21.8 L117.06 216.6" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <circle cx="117.06" cy="220.5" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
-  <path d="M263.37 13.8 L298.49 13.8 C302.89 13.8 306.49 17.4 306.49 21.8 L306.49 216.6" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <circle cx="306.49" cy="220.5" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
-  <path d="M352.32 266.4 L321.54 266.4 C317.14 266.4 313.54 270 313.54 274.4 L313.54 426.2" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <circle cx="313.54" cy="430.1" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
-  <path d="M443.51 266.4 L474.3 266.4 C478.7 266.4 482.3 270 482.3 274.4 L482.3 426.2" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <circle cx="482.3" cy="430.1" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <path d="M212.1 29.6 L144.7 217.06" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="143.38" cy="220.73" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <path d="M223.46 29.6 L290.85 217.06" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="292.17" cy="220.73" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <path d="M391.19 282.2 L329.59 426.82" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="328.06" cy="430.41" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <path d="M404.64 282.2 L466.24 426.82" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="467.77" cy="430.41" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
   <path d="M569.38 460.2 L569.38 -44.2 C569.38 -48.6 565.78 -52.2 561.38 -52.2 L147.43 -52.2 C143.03 -52.2 139.43 -48.6 139.43 -44.2 L139.43 -28.2" fill="none" stroke="#333333" stroke-width="1.4"/>
   <path d="M145.83 -28.2 L133.03 -28.2" fill="none" stroke="#333333" stroke-width="2.1"/>
   <rect x="0" y="0" width="74.18" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
@@ -62,11 +62,11 @@
   <text x="113.43" y="-27.85" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P1</text>
   <text x="127.43" y="63.15" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">D1</text>
   <text x="129.06" y="224.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P2</text>
-  <text x="292.49" y="224.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P3</text>
-  <text x="292.49" y="315.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">D2</text>
+  <text x="306.49" y="224.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P3</text>
+  <text x="306.49" y="315.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">D2</text>
   <text x="129.06" y="315.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">D3</text>
-  <text x="299.54" y="434.35" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P4</text>
-  <text x="468.3" y="434.35" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P5</text>
+  <text x="313.54" y="434.35" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P4</text>
+  <text x="482.3" y="434.35" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">P5</text>
   <text x="482.3" y="525.35" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">D4</text>
   <text x="313.54" y="525.35" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">D5</text>
 </svg>

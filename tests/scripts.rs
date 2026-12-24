@@ -523,6 +523,12 @@ fn signaling_cycles_form_rows_and_cascades_go_down() {
     }
     // Each level sits below the one that activates it.
     assert!(at("MAPKKK").1 < at("MAPKK").1 && at("MAPKK").1 < at("MAPK").1);
+    // Activation down the cascade is a direct line: one straight piece before each circle.
+    let lines: Vec<&str> = cascade.lines().collect();
+    for (i, l) in lines.iter().enumerate().filter(|(_, l)| l.contains("<circle")) {
+        let d = lines[i - 1].split('"').nth(1).unwrap();
+        assert!(d.matches(" L").count() == 1 && !d.contains(" C"), "not a direct line: {d}");
+    }
     // Metabolic pathways are left alone: F6P/F16BP with PFK and FBPase stay in the flow.
     let s = svg("R0: G6P => F6P\nPFK: F6P => F16BP\nFBP: F16BP => F6P\nALD: F16BP => GAP");
     let xs: Vec<f64> = ["G6P", "F6P", "F16BP", "GAP"].iter().map(|t| text_at(&s, t, 0).0).collect();

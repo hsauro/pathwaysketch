@@ -440,6 +440,36 @@ fn modification_chains(m: &Model) -> Vec<Vec<usize>> {
     chains
 }
 
+/// For each regulation: is it an activation from one part of the network to a
+/// separate part, as an active kinase activating the next level of a cascade?
+/// Such signals order the levels, and are drawn as direct lines.
+fn signals(m: &Model) -> Vec<bool> {
+    let mut part: Vec<usize> = (0..m.species.len()).collect();
+    fn root(part: &mut [usize], mut x: usize) -> usize {
+        while part[x] != x {
+            part[x] = part[part[x]];
+            x = part[x];
+        }
+        x
+    }
+    for r in &m.reactions {
+        for a in &r.reactants {
+            for b in &r.products {
+                let (ra, rb) = (root(&mut part, a.sp), root(&mut part, b.sp));
+                part[ra] = rb;
+            }
+        }
+    }
+    m.regulations
+        .iter()
+        .map(|g| {
+            let r = &m.reactions[g.rxn];
+            let joined = r.reactants.iter().chain(&r.products).any(|q| root(&mut part, q.sp) == root(&mut part, g.sp));
+            g.activates && m.species[g.sp].main && !joined && !r.reactants.is_empty()
+        })
+        .collect()
+}
+
 /// Step 1: positions of the main species.
 fn place_main(m: &Model, nodes: &mut [Node], flow: &Flow) -> Result<(), Vec<Diag>> {
     let ns = m.species.len();
@@ -523,26 +553,13 @@ fn place_main(m: &Model, nodes: &mut [Node], flow: &Flow) -> Result<(), Vec<Diag
     // Activation from one part of the network to another (a kinase cascade) puts
     // the part that is activated below. Within one connected pathway, and for
     // inhibition (usually feedback), regulation does not move anything.
-    let mut part: Vec<usize> = (0..ns).collect();
-    fn root(part: &mut [usize], mut x: usize) -> usize {
-        while part[x] != x {
-            part[x] = part[part[x]];
-            x = part[x];
-        }
-        x
-    }
-    for &(a, b) in &edges {
-        let (ra, rb) = (root(&mut part, a), root(&mut part, b));
-        part[ra] = rb;
-    }
-    let mut signals: Vec<(usize, usize)> = Vec::new(); // regulator, reaction
-    for g in m.regulations.iter().filter(|g| g.activates && m.species[g.sp].main) {
-        let r = &m.reactions[g.rxn];
-        let joined = r.reactants.iter().chain(&r.products).any(|q| root(&mut part, q.sp) == root(&mut part, g.sp));
-        if !joined && !r.reactants.is_empty() {
-            signals.push((g.sp, g.rxn));
-        }
-    }
+    let signals: Vec<(usize, usize)> = m
+        .regulations
+        .iter()
+        .zip(signals(m))
+        .filter(|(_, is)| *is)
+        .map(|(g, _)| (g.sp, g.rxn)) // regulator, reaction
+        .collect();
     let mut group_edges: Vec<_> = edges.iter().map(|&(a, b)| (group[block_of[a]], group[block_of[b]])).collect();
     for &(sp, ri) in &signals {
         for q in &m.reactions[ri].reactants {
@@ -1182,6 +1199,7 @@ fn place_regulators(
     world: &mut World,
     edges: &mut Vec<Edge>,
 ) {
+    let is_signal = signals(m);
     // Fixed copies first, then free copies, then species in the main flow.
     let mut order: Vec<usize> = (0..regulators.len()).collect();
     order.sort_by_key(|g| (m.species[m.regulations[*g].sp].main, !nodes[regulators[*g]].placed));
@@ -1219,10 +1237,12 @@ fn place_regulators(
         let r = nodes[node].rect;
         let v = r.c - j;
         let stop = 8.0;
-        let straight = regulation_style(m, reg.rxn).route != Some(model::Route::Curved);
-        let mut path = if m.species[reg.sp].main && straight {
+        let route = regulation_style(m, reg.rxn).route;
+        let straight = route != Some(model::Route::Curved);
+        let direct = !m.species[reg.sp].main || (is_signal[g] && route.is_none());
+        let mut path = if !direct && straight {
             rounded(&straight_route(r, node, &junctions[reg.rxn], first, stop, world))
-        } else if !m.species[reg.sp].main {
+        } else if direct {
             let n = d.normal() * if v.dot(d.normal()) < 0.0 { -1.0 } else { 1.0 };
             let slide = (v.dot(d) * 0.35).clamp(-13.0, 13.0);
             vec![Cubic::line(r.c, j + n * stop + d * slide)]
