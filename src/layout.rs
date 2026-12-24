@@ -76,8 +76,8 @@ struct World {
     lines: Vec<(P, P)>,
     point_cells: HashMap<(i32, i32), Vec<usize>>,
     line_cells: HashMap<(i32, i32), Vec<usize>>,
-    /// Nodes that are species in the pathway: lines must not run through them.
-    solid: Vec<usize>,
+    /// Indexed by node: is it a species in the pathway? Lines must not run through those.
+    solid: Vec<bool>,
 }
 
 const CELL: f64 = 24.0;
@@ -155,16 +155,20 @@ impl World {
             let v = q - a;
             (0.0..=length).contains(&v.dot(u)) && v.dot(u.normal()).abs() < 7.0
         };
-        let near = self.rects.iter().filter(|(id, r)| {
-            !skip.contains(id) && (0..=200).any(|i| r.grow(12.0).contains(line.at(i as f64 / 200.0)))
-        });
+        let samples: Vec<P> = (0..=200).map(|i| line.at(i as f64 / 200.0)).collect();
+        let (mut near, mut through) = (0, 0);
+        for (id, r) in self.rects.iter().filter(|(id, _)| !skip.contains(id)) {
+            if samples.iter().any(|q| r.grow(12.0).contains(*q)) {
+                near += 1;
+                // Running through a species box is the worst thing a line can do.
+                if self.solid.get(*id).copied().unwrap_or(false) && samples.iter().any(|q| r.contains(*q)) {
+                    through += 1;
+                }
+            }
+        }
         let (lo, hi) = span(a, b, 7.0);
         let along = self.points_near(lo, hi).into_iter().filter(|i| close(self.points[*i])).count();
-        // Running through a box is the worst thing a line can do.
-        let through = self.rects.iter().filter(|(id, r)| {
-            self.solid.contains(id) && !skip.contains(id) && (0..=200).any(|i| r.contains(line.at(i as f64 / 200.0)))
-        });
-        self.curve_cost(&line, skip) + near.count() as f64 * 4.0 + along as f64 + through.count() as f64 * 40.0
+        self.curve_cost(&line, skip) + near as f64 * 4.0 + along as f64 + through as f64 * 40.0
     }
     fn add_curve(&mut self, c: &Cubic) {
         let pts: Vec<P> = c.samples().collect();
@@ -927,6 +931,7 @@ fn straight_route(
     let snap = |v: P| if v.x.abs() > v.y.abs() { p(v.x.signum(), 0.0) } else { p(0.0, v.y.signum()) };
     let mut options = Vec::new();
     let sides: &[f64] = if one_side { &[first] } else { &[first, -first] };
+    let mut around = Vec::new();
     for (k, &side) in sides.iter().enumerate() {
         let n = snap(at.d.normal() * side);
         let along = p(n.y.abs(), n.x.abs());
@@ -954,12 +959,15 @@ fn straight_route(
                 }
             }
             // Around the outside: leave the box sideways, run beside the figure to
-            // the far side of the reaction, and come in from there.
-            for dir in [-1.0, 1.0] {
-                for col in 0..10 {
-                    let column = r.c + along * (dir * (r.reach(along) + 20.0 + 18.0 * col as f64));
-                    for step in 0..10 {
-                        let corner = end + n * (stop + 24.0 + 15.0 * step as f64);
+            // the far side of the reaction, and come in from there. A coarse grid,
+            // only for the line that ends in the middle, and only used if no
+            // ordinary route is clean.
+            let mut add = |pts: Vec<P>, extra: f64| around.push((pts, extra + k as f64));
+            for dir in [-1.0, 1.0].into_iter().filter(|_| i == 0) {
+                for col in 0..6 {
+                    let column = r.c + along * (dir * (r.reach(along) + 20.0 + 30.0 * col as f64));
+                    for step in 0..6 {
+                        let corner = end + n * (stop + 24.0 + 25.0 * step as f64);
                         let turn = column + n * (corner - column).dot(n);
                         let extra = 2.0 + col as f64 * 0.15 + step as f64 * 0.15;
                         add(vec![r.c, column, turn, corner, tip], extra);
@@ -971,7 +979,12 @@ fn straight_route(
     let measure = |pts: &Vec<P>| pts.windows(2).map(|w| world.line_cost(w[0], w[1], &[node])).sum::<f64>();
     let pts = best_bounded(options, measure);
     let cost = measure(&pts);
-    (pts, cost)
+    if cost < 6.0 || around.is_empty() {
+        return (pts, cost);
+    }
+    let other = best_bounded(around, measure);
+    let other_cost = measure(&other);
+    if other_cost + 2.0 < cost { (other, other_cost) } else { (pts, cost) }
 }
 
 fn is_double(m: &Model, ri: usize) -> bool {
@@ -1342,17 +1355,23 @@ fn place_regulators(
         let straight = route != Some(model::Route::Curved);
         // A copy is always joined directly. A signal from elsewhere in the network is
         // direct too, unless a routed line would cross clearly less.
-        let routed = (straight && m.species[reg.sp].main).then(|| straight_route(r, node, &junctions[reg.rxn], first, paired(m, reg.rxn), stop, world));
+        // The routed line is worked out only when it is needed: it is the slow part.
+        let mut routed = None;
+        let route_it = || straight_route(r, node, &junctions[reg.rxn], first, paired(m, reg.rxn), stop, world);
         let direct = !m.species[reg.sp].main
             || (is_signal[g] && route.is_none() && {
                 let n = d.normal() * if v.dot(d.normal()) < 0.0 { -1.0 } else { 1.0 };
                 let slide = (v.dot(d) * 0.35).clamp(-13.0, 13.0);
                 let line = Cubic::line(r.c, j + n * stop + d * slide).leave_rect(r.grow(2.0));
                 let cost = world.curve_cost(&line, &[node]);
-                cost < 6.0 || routed.as_ref().is_none_or(|(_, c)| cost <= c + 4.0)
+                cost < 6.0 || {
+                    let (pts, c) = route_it();
+                    routed = Some(pts);
+                    !straight || cost <= c + 4.0
+                }
             });
         let mut path = if !direct && straight {
-            rounded(&routed.expect("routed line").0)
+            rounded(&routed.unwrap_or_else(|| route_it().0))
         } else if direct {
             let n = d.normal() * if v.dot(d.normal()) < 0.0 { -1.0 } else { 1.0 };
             let slide = (v.dot(d) * 0.35).clamp(-13.0, 13.0);
@@ -1475,7 +1494,7 @@ pub fn layout(m: &Model) -> Result<Output, Vec<Diag>> {
 
     place_main(m, &mut nodes, &flow)?;
     apply_places(m, &mut nodes, None)?;
-    let mut world = World { solid: (0..ns).collect(), ..World::default() };
+    let mut world = World { solid: (0..nodes.len()).map(|i| i < ns).collect(), ..World::default() };
     world.rects.extend(nodes.iter().enumerate().filter(|(_, n)| n.placed).map(|(i, n)| (i, n.rect)));
 
     let mut junctions: Vec<Junction> = Vec::new();

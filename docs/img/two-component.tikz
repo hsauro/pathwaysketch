@@ -25,7 +25,7 @@
   \fill[psk333333] (85.45,332.4) -- (89.44,323.73) -- (82.05,323.48) -- cycle;
   \draw[psk333333, line width=1.05pt] (109.36,-87.2) -- (109.36,-36);
   \path[fill=pskwhite, draw=psk333333, line width=1.05pt] (109.36,-32.1) circle[radius=2.92pt];
-  \draw[psk333333, line width=1.05pt] (5.21,13.8) -- (-4.78,13.8) .. controls (-9.18,13.8) and (-12.78,17.4) .. (-12.78,21.8) -- (-12.78,354.4) .. controls (-12.78,358.8) and (-9.18,362.4) .. (-4.78,362.4) -- (101.36,362.4) .. controls (105.76,362.4) and (109.36,358.8) .. (109.36,354.4) -- (109.36,316.2);
+  \draw[psk333333, line width=1.05pt] (5.21,13.8) -- (-4.78,13.8) .. controls (-9.18,13.8) and (-12.78,17.4) .. (-12.78,21.8) -- (-12.78,374.4) .. controls (-12.78,378.8) and (-9.18,382.4) .. (-4.78,382.4) -- (101.36,382.4) .. controls (105.76,382.4) and (109.36,378.8) .. (109.36,374.4) -- (109.36,316.2);
   \path[fill=pskwhite, draw=psk333333, line width=1.05pt] (109.36,312.3) circle[radius=2.92pt];
   \path[fill=pskdcebfa, draw=psk333333, line width=0.9pt, rounded corners=4.5pt] (7.22,0) rectangle (57.56,27.6);
   \node[text=psk111111, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{9.75}{11.7}\selectfont] at (32.39,13.8) {EnvZ};

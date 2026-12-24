@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="282.3" height="520.6" viewBox="-34.18 -136.8 282.3 520.6" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="282.3" height="540.6" viewBox="-34.18 -136.8 282.3 540.6" font-family="Helvetica, Arial, sans-serif">
   <path d="M54.51 -4 C69.23 -14.12 85.1 -20.2 110.81 -20.2" fill="none" stroke="#333333" stroke-width="1.4"/>
   <path d="M110.81 -20.2 C133.54 -20.2 148.58 -15.45 161.94 -7.35" fill="none" stroke="#333333" stroke-width="1.4"/>
   <polygon points="167.11,-4 161.89,-12 157.75,-5.88" fill="#333333"/>
@@ -19,7 +19,7 @@
   <polygon points="86.9,332.4 90.88,323.73 83.49,323.48" fill="#333333"/>
   <path d="M110.81 -87.2 L110.81 -36" fill="none" stroke="#333333" stroke-width="1.4"/>
   <circle cx="110.81" cy="-32.1" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
-  <path d="M5.21 13.8 L-4.78 13.8 C-9.18 13.8 -12.78 17.4 -12.78 21.8 L-12.78 354.4 C-12.78 358.8 -9.18 362.4 -4.78 362.4 L102.81 362.4 C107.21 362.4 110.81 358.8 110.81 354.4 L110.81 316.2" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M5.21 13.8 L-4.78 13.8 C-9.18 13.8 -12.78 17.4 -12.78 21.8 L-12.78 374.4 C-12.78 378.8 -9.18 382.4 -4.78 382.4 L102.81 382.4 C107.21 382.4 110.81 378.8 110.81 374.4 L110.81 316.2" fill="none" stroke="#333333" stroke-width="1.4"/>
   <circle cx="110.81" cy="312.3" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
   <rect x="7.22" y="0" width="50.34" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
   <text x="32.39" y="18.35" font-size="13" text-anchor="middle" fill="#111111">EnvZ</text>
