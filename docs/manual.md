@@ -284,8 +284,8 @@ end
 - Colors and widths work as for any style. Names follow the same rules as species
   and reactions, and they are kept when exporting to Antimony.
 
-The mitotic trigger example uses one hint, `via: right`, to take a line around the
-outside instead of across the middle.
+Try the automatic layout first: it often needs no hints at all (see the mitotic
+trigger example below).
 
 ## 6. Rate laws, values and labels
 
@@ -475,8 +475,12 @@ layout statements:
 - A chain of forms that only turn into each other, such as X, Xp and Xpp, becomes a
   row, in the order the reactions are written.
 - When a species activates (`-o`) a reaction in a separate part of the network, as
-  an active kinase does, that part goes below. Inhibition (`-|`) does not move
-  anything, because it is usually feedback.
+  an active kinase does, it is placed on the side that reaction's arc bulges
+  towards, so that its line can come straight in. In a cascade that means the
+  activated level goes below. A row may be drawn in reverse order if that lets
+  every enzyme sit on the right side, as in the mitotic trigger example, where
+  Wee1, Cdc2 and Cdc25 end up stacked with no lines crossing. Inhibition (`-|`)
+  does not move anything, because it is usually feedback.
 
 <!-- figure: mapk -->
 ```

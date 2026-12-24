@@ -505,6 +505,58 @@ fn signals(m: &Model) -> Vec<bool> {
         .collect()
 }
 
+/// Should the regulator of reaction `ri` sit upstream of the reaction's row? An
+/// arc of a modification cycle bulges to one side, and its enzyme belongs on
+/// that side so that its line can come straight in. Other reactions: upstream.
+fn regulator_upstream(m: &Model, chains: &[Vec<usize>], ri: usize, flow: &Flow) -> bool {
+    let Some((a, b)) = uni_uni(&m.reactions[ri]) else { return true };
+    let Some(chain) = chains.iter().find(|c| c.contains(&a) && c.contains(&b)) else { return true };
+    let pos = |s: usize| chain.iter().position(|x| *x == s).unwrap();
+    // A reaction that runs along the row bulges to the normal side of its direction.
+    let side = flow.across.normal() * if pos(b) > pos(a) { 1.0 } else { -1.0 };
+    side.dot(flow.along) < 0.0
+}
+
+/// Each row of modification forms may run either way. Choose the directions so
+/// that as few pairs of rows as possible need to be both above and below each
+/// other (one enzyme from each row acting on an arc of the other).
+fn orient_chains(m: &Model, mut chains: Vec<Vec<usize>>, signals: &[(usize, usize)], flow: &Flow) -> Vec<Vec<usize>> {
+    let unit = |chains: &[Vec<usize>], s: usize| chains.iter().position(|c| c.contains(&s)).unwrap_or(chains.len() + s);
+    let involved: Vec<usize> = (0..chains.len())
+        .filter(|c| signals.iter().any(|&(sp, ri)| chains[*c].contains(&sp) || chains[*c].contains(&m.reactions[ri].reactants[0].sp)))
+        .collect();
+    if involved.is_empty() || involved.len() > 10 {
+        return chains;
+    }
+    let conflicts = |chains: &[Vec<usize>]| {
+        let mut pairs: Vec<(usize, usize)> = Vec::new();
+        for &(sp, ri) in signals {
+            let (a, b) = (unit(chains, sp), unit(chains, m.reactions[ri].reactants[0].sp));
+            pairs.push(if regulator_upstream(m, chains, ri, flow) { (a, b) } else { (b, a) });
+        }
+        pairs.iter().filter(|(a, b)| pairs.contains(&(*b, *a))).count()
+    };
+    let mut best = (conflicts(&chains), 0u32, 0usize);
+    for mask in 1..(1usize << involved.len()) {
+        let mut trial = chains.clone();
+        for (k, c) in involved.iter().enumerate() {
+            if mask >> k & 1 == 1 {
+                trial[*c].reverse();
+            }
+        }
+        let score = (conflicts(&trial), mask.count_ones(), mask);
+        if score < best {
+            best = score;
+        }
+    }
+    for (k, c) in involved.iter().enumerate() {
+        if best.2 >> k & 1 == 1 {
+            chains[*c].reverse();
+        }
+    }
+    chains
+}
+
 /// Step 1: positions of the main species.
 fn place_main(m: &Model, nodes: &mut [Node], flow: &Flow) -> Result<(), Vec<Diag>> {
     let ns = m.species.len();
@@ -535,7 +587,10 @@ fn place_main(m: &Model, nodes: &mut [Node], flow: &Flow) -> Result<(), Vec<Diag
         let (half_along, half_across) = flow.half(&Rect { c: P::default(), hw, hh }.grow(radius + room));
         blocks.push(Block { members, half_along, half_across });
     }
-    for chain in modification_chains(m) {
+    let signal_list: Vec<(usize, usize)> =
+        m.regulations.iter().zip(signals(m)).filter(|(_, is)| *is).map(|(g, _)| (g.sp, g.rxn)).collect();
+    let chains = orient_chains(m, modification_chains(m), &signal_list, flow);
+    for chain in chains.clone() {
         // Room for the arcs, and for enzymes that come in from above and below.
         let enzymes = m.regulations.iter().any(|g| {
             uni_uni(&m.reactions[g.rxn]).is_some_and(|(a, _)| chain.contains(&a)) && !m.species[g.sp].main
@@ -597,8 +652,10 @@ fn place_main(m: &Model, nodes: &mut [Node], flow: &Flow) -> Result<(), Vec<Diag
         .collect();
     let mut group_edges: Vec<_> = edges.iter().map(|&(a, b)| (group[block_of[a]], group[block_of[b]])).collect();
     for &(sp, ri) in &signals {
+        let upstream = regulator_upstream(m, &chains, ri, flow);
         for q in &m.reactions[ri].reactants {
-            group_edges.push((group[block_of[sp]], group[block_of[q.sp]]));
+            let (a, b) = (group[block_of[sp]], group[block_of[q.sp]]);
+            group_edges.push(if upstream { (a, b) } else { (b, a) });
         }
     }
     let group_rank = rank_groups(nb, &group_edges);

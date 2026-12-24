@@ -609,3 +609,33 @@ fn named_regulations_can_be_styled_and_exported() {
     let script = pathwaysketch::antimony_to_script("model m\n J: A => B;\n i1: I -| J;\n species I;\nend\n", &Default::default()).unwrap();
     assert!(script.contains("  i1: I -| J\n"), "{script}");
 }
+
+#[test]
+fn the_mitotic_trigger_draws_without_crossings() {
+    use pathwaysketch::geom::P;
+    use pathwaysketch::scene::Shape;
+    let src = std::fs::read_to_string("examples/mitotic_trigger.pds").unwrap();
+    let out = pathwaysketch::draw(&src).unwrap();
+    assert!(out.warnings.is_empty(), "{:?}", out.warnings);
+    let lines: Vec<Vec<P>> = out.scene.shapes.iter().filter_map(|s| match s {
+        Shape::Curve { curve, width, .. } if *width < 2.0 => Some(curve.iter().flat_map(|c| c.samples()).collect()),
+        _ => None,
+    }).collect();
+    let cross = |a: (P, P), b: (P, P)| {
+        let turn = |p: P, q: P, r: P| (q - p).normal().dot(r - p);
+        turn(a.0, a.1, b.0) * turn(a.0, a.1, b.1) < 0.0 && turn(b.0, b.1, a.0) * turn(b.0, b.1, a.1) < 0.0
+    };
+    let mut n = 0;
+    for (i, a) in lines.iter().enumerate() {
+        for b in &lines[..i] {
+            for x in a.windows(2) {
+                n += b.windows(2).filter(|y| cross((x[0], x[1]), (y[0], y[1]))).count();
+            }
+        }
+    }
+    assert_eq!(n, 0, "lines cross");
+    // Wee1 above Cdc2 above Cdc25, as each enzyme sits on the side of the arc it acts on.
+    let (svg, _) = to_svg(&src).unwrap();
+    let y = |t: &str| text_at(&svg, t, 0).1;
+    assert!(y("Wee1") < y("Cdc2 (active)") && y("Cdc2 (active)") < y("Cdc25"));
+}

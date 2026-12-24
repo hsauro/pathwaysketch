@@ -1,46 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="711.62" height="595.9" viewBox="-20 -300.4 711.62 595.9" font-family="Helvetica, Arial, sans-serif">
-  <path d="M296.55 -4 C316.48 -14.12 337.94 -20.2 370.87 -20.2" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <path d="M370.87 -20.2 C400.77 -20.2 421.21 -15.19 439.64 -6.69" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <polygon points="445.19,-4 438.97,-11.24 435.66,-4.63" fill="#333333"/>
-  <path d="M445.19 31.6 C425.26 41.72 403.8 47.8 370.87 47.8" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <path d="M370.87 47.8 C340.97 47.8 320.52 42.79 302.1 34.29" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <polygon points="296.55,31.6 302.77,38.84 306.08,32.23" fill="#333333"/>
-  <path d="M448.2 205.6 C466.16 195.48 485.5 189.4 515.66 189.4" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <path d="M515.66 189.4 C542.81 189.4 561.19 194.32 577.69 202.69" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <polygon points="583.12,205.6 577.22,198.1 573.63,204.56" fill="#333333"/>
-  <path d="M583.12 241.2 C565.16 251.32 545.82 257.4 515.66 257.4" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <path d="M515.66 257.4 C488.51 257.4 470.13 252.48 453.63 244.11" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <polygon points="448.2,241.2 454.1,248.7 457.69,242.24" fill="#333333"/>
-  <path d="M55.43 205.6 C73.24 195.48 92.42 189.4 122.38 189.4" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <path d="M122.38 189.4 C149.32 189.4 167.55 194.32 183.91 202.67" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <polygon points="189.33,205.6 183.45,198.08 179.84,204.52" fill="#333333"/>
-  <path d="M189.33 241.2 C171.51 251.32 152.33 257.4 122.38 257.4" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <path d="M122.38 257.4 C95.43 257.4 77.2 252.48 60.85 244.13" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <polygon points="55.43,241.2 61.3,248.72 64.91,242.28" fill="#333333"/>
-  <path d="M418.83 207.6 L385.09 -4.5" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <circle cx="384.48" cy="-8.35" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
-  <path d="M229.35 207.6 L352.83 61.75" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <circle cx="355.35" cy="58.78" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
-  <path d="M266.81 -2 L266.81 -271 C266.81 -275.4 270.41 -279 274.81 -279 L519.66 -279 C524.06 -279 527.66 -275.4 527.66 -271 L527.66 173.6" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <circle cx="527.66" cy="177.5" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
-  <path d="M254.42 29.6 L140.19 175.26" fill="none" stroke="#333333" stroke-width="1.4"/>
-  <circle cx="137.78" cy="178.33" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
-  <rect x="218.52" y="0" width="96.57" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
-  <text x="266.81" y="18.35" font-size="13" text-anchor="middle" fill="#111111">Cdc2 (active)</text>
-  <rect x="415.09" y="0" width="119.68" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
-  <text x="474.93" y="18.35" font-size="13" text-anchor="middle" fill="#111111">Cdc2-P (inactive)</text>
-  <rect x="394.37" y="209.6" width="53.96" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
-  <text x="421.35" y="227.95" font-size="13" text-anchor="middle" fill="#111111">Wee1</text>
-  <rect x="548.32" y="209.6" width="123.3" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
-  <text x="609.97" y="227.95" font-size="13" text-anchor="middle" fill="#111111">Wee1-P (inactive)</text>
-  <rect x="0" y="209.6" width="57.57" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
-  <text x="28.79" y="227.95" font-size="13" text-anchor="middle" fill="#111111">Cdc25</text>
-  <rect x="157.57" y="209.6" width="116.8" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
-  <text x="215.97" y="227.95" font-size="13" text-anchor="middle" fill="#111111">Cdc25-P (active)</text>
-  <text x="370.87" y="-27.85" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">Inh</text>
-  <text x="370.87" y="63.15" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">Rel</text>
-  <text x="501.66" y="181.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">WOff</text>
-  <text x="515.66" y="272.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">WOn</text>
-  <text x="108.38" y="181.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">COn</text>
-  <text x="122.38" y="272.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">COff</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="459.06" height="563.4" viewBox="-20 -58.3 459.06 563.4" font-family="Helvetica, Arial, sans-serif">
+  <path d="M180.83 205.6 C200.76 195.48 222.22 189.4 255.15 189.4" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M255.15 189.4 C285.06 189.4 305.5 194.41 323.93 202.91" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="329.47,205.6 323.25,198.36 319.94,204.97" fill="#333333"/>
+  <path d="M329.47 241.2 C309.54 251.32 288.08 257.4 255.15 257.4" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M255.15 257.4 C225.25 257.4 204.81 252.39 186.38 243.89" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="180.83,241.2 187.05,248.44 190.36,241.83" fill="#333333"/>
+  <path d="M223.42 31.6 C205.46 41.72 186.12 47.8 155.96 47.8" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M155.96 47.8 C128.82 47.8 110.44 42.88 93.94 34.51" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="88.51,31.6 94.4,39.1 97.99,32.64" fill="#333333"/>
+  <path d="M88.51 -4 C106.47 -14.12 125.81 -20.2 155.96 -20.2" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M155.96 -20.2 C183.11 -20.2 201.49 -15.28 217.99 -6.91" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="223.42,-4 217.52,-11.5 213.93,-5.04" fill="#333333"/>
+  <path d="M89.37 415.2 C107.19 405.08 126.37 399 156.32 399" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M156.32 399 C183.27 399 201.5 403.92 217.85 412.27" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="223.27,415.2 217.4,407.68 213.79,414.12" fill="#333333"/>
+  <path d="M223.27 450.8 C205.46 460.92 186.28 467 156.32 467" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <path d="M156.32 467 C129.38 467 111.15 462.08 94.79 453.73" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <polygon points="89.37,450.8 95.25,458.32 98.86,451.88" fill="#333333"/>
+  <path d="M250.57 29.6 L253.3 173.6" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="253.37" cy="177.5" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <path d="M250.24 417.2 L253.16 273.2" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="253.24" cy="269.3" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <path d="M151.39 207.6 L154.11 63.6" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="154.18" cy="59.7" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <path d="M151.41 239.2 L154.33 383.2" fill="none" stroke="#333333" stroke-width="1.4"/>
+  <circle cx="154.41" cy="387.1" r="3.9" fill="white" stroke="#333333" stroke-width="1.4"/>
+  <rect x="102.8" y="209.6" width="96.57" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="151.09" y="227.95" font-size="13" text-anchor="middle" fill="#111111">Cdc2 (active)</text>
+  <rect x="299.37" y="209.6" width="119.68" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="359.21" y="227.95" font-size="13" text-anchor="middle" fill="#111111">Cdc2-P (inactive)</text>
+  <rect x="223.3" y="0" width="53.96" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="250.28" y="18.35" font-size="13" text-anchor="middle" fill="#111111">Wee1</text>
+  <rect x="0" y="0" width="123.3" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="61.65" y="18.35" font-size="13" text-anchor="middle" fill="#111111">Wee1-P (inactive)</text>
+  <rect x="33.95" y="419.2" width="57.57" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="62.73" y="437.55" font-size="13" text-anchor="middle" fill="#111111">Cdc25</text>
+  <rect x="191.52" y="419.2" width="116.8" height="27.6" rx="6" fill="#DCEBFA" stroke="#333333" stroke-width="1.2"/>
+  <text x="249.92" y="437.55" font-size="13" text-anchor="middle" fill="#111111">Cdc25-P (active)</text>
+  <text x="241.15" y="181.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">Inh</text>
+  <text x="269.15" y="272.75" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">Rel</text>
+  <text x="169.96" y="63.15" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">WOff</text>
+  <text x="155.96" y="-27.85" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">WOn</text>
+  <text x="156.32" y="414.35" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">COn</text>
+  <text x="156.32" y="482.35" font-size="11" text-anchor="middle" fill="#666666" font-style="italic">COff</text>
 </svg>

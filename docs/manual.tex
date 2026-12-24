@@ -483,8 +483,8 @@ end
   Antimony.
 \end{itemize}
 
-The mitotic trigger example uses one hint, \texttt{via:\ right}, to take
-a line around the outside instead of across the middle.
+Try the automatic layout first: it often needs no hints at all (see the
+mitotic trigger example below).
 
 \subsection{6. Rate laws, values and
 labels}\label{6-rate-laws-values-and-labels}
@@ -710,9 +710,14 @@ without any layout statements:
   Xpp, becomes a row, in the order the reactions are written.
 \item
   When a species activates (\texttt{-o}) a reaction in a separate part
-  of the network, as an active kinase does, that part goes below.
-  Inhibition (\texttt{-\textbar{}}) does not move anything, because it
-  is usually feedback.
+  of the network, as an active kinase does, it is placed on the side
+  that reaction\textquotesingle s arc bulges towards, so that its line
+  can come straight in. In a cascade that means the activated level goes
+  below. A row may be drawn in reverse order if that lets every enzyme
+  sit on the right side, as in the mitotic trigger example, where Wee1,
+  Cdc2 and Cdc25 end up stacked with no lines crossing. Inhibition
+  (\texttt{-\textbar{}}) does not move anything, because it is usually
+  feedback.
 \end{itemize}
 
 \begin{verbatim}

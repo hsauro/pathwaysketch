@@ -14,9 +14,6 @@ pathway MitoticTrigger
   toWee1:  Cdc2 -o WOff
   toCdc25: Cdc2 -o COn
 
-  // A layout hint for one line: take it around the right-hand side.
-  style toWee1 { route: straight; via: right }
-
   Cdc2 is "Cdc2 (active)"
   Cdc2p is "Cdc2-P (inactive)"
   Wee1p is "Wee1-P (inactive)"
