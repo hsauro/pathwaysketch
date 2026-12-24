@@ -1,0 +1,11 @@
+% Added to the LaTeX version of the manual (see docs/build-pdf.ps1 or .sh).
+\usepackage{tikz}
+\usepackage{adjustbox}
+% Figures set their labels in \sffamily; Helvetica matches the layout's text widths.
+\usepackage[scaled=0.95]{helvet}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+% Keep each code example on one page.
+\usepackage{etoolbox}
+\BeforeBeginEnvironment{verbatim}{\par\medskip\noindent\begin{minipage}{\linewidth}}
+\AfterEndEnvironment{verbatim}{\end{minipage}\par\medskip}

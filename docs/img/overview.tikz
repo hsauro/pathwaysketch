@@ -1,0 +1,23 @@
+% Made by pathwaysketch. Needs \usepackage{tikz}; the fonts follow the document.
+\begin{tikzpicture}[x=0.75pt, y=-0.75pt, line cap=round, line join=round]
+  \definecolor{psk111111}{HTML}{111111}
+  \definecolor{psk333333}{HTML}{333333}
+  \definecolor{psk666666}{HTML}{666666}
+  \definecolor{pskdcebfa}{HTML}{DCEBFA}
+  \definecolor{pskf4f6f8}{HTML}{F4F6F8}
+  \draw[psk333333, line width=1.05pt] (157.31,13.8) -- (200.64,13.8);
+  \fill[psk333333] (151.15,13.8) -- (159.95,17.5) -- (159.95,10.1) -- cycle;
+  \draw[psk333333, line width=1.05pt] (200.64,13.8) -- (226.99,13.8);
+  \fill[psk333333] (233.15,13.8) -- (224.35,10.1) -- (224.35,17.5) -- cycle;
+  \draw[psk333333, line width=1.05pt] (422.26,13.8) -- (457.3,13.8);
+  \draw[psk333333, line width=1.05pt] (457.3,13.8) -- (498.1,13.8);
+  \fill[psk333333] (504.26,13.8) -- (495.46,10.1) -- (495.46,17.5) -- cycle;
+  \path[fill=pskf4f6f8, draw=psk333333, line width=0.9pt, rounded corners=4.5pt] (0,0) rectangle (147.15,27.6);
+  \node[text=psk111111, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{9.75}{11.7}\selectfont] at (73.58,13.8) {Antimony model (.ant)};
+  \path[fill=pskdcebfa, draw=psk333333, line width=1.2pt, rounded corners=4.5pt] (237.15,0) rectangle (418.26,27.6);
+  \node[text=psk111111, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{9.75}{11.7}\selectfont] at (327.71,13.8) {PathwaySketch script (.pds)};
+  \path[fill=pskf4f6f8, draw=psk333333, line width=0.9pt, rounded corners=4.5pt] (508.26,0) rectangle (665.52,27.6);
+  \node[text=psk111111, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{9.75}{11.7}\selectfont] at (586.89,13.8) {Figure: SVG, PDF, TikZ};
+  \node[text=psk666666, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{9}{10.8}\selectfont\itshape] at (200.64,-16.2) {import / export};
+  \node[text=psk666666, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{9}{10.8}\selectfont\itshape] at (457.3,1.8) {draw};
+\end{tikzpicture}

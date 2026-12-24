@@ -3,6 +3,8 @@
 //! block after `<!-- error: TEXT -->` must fail with a message containing TEXT.
 //! Every other block that starts with `pathway ` must at least be valid.
 //!
+//! Each figure is also kept as docs/img/NAME.tikz, which the LaTeX/PDF version uses.
+//!
 //! To redraw the figures after a change: `UPDATE_MANUAL=1 cargo test --test manual`
 
 use std::path::Path;
@@ -56,6 +58,13 @@ fn manual_examples_are_valid_and_figures_are_current() {
                 }
                 match pathwaysketch::to_svg(&b.code) {
                     Ok((svg, warnings)) => {
+                        let tikz = pathwaysketch::to_tikz(&b.code, false).unwrap().0;
+                        let tikz_path = Path::new("docs").join(format!("img/{name}.tikz"));
+                        if update {
+                            std::fs::write(&tikz_path, &tikz).unwrap();
+                        } else if std::fs::read_to_string(&tikz_path).ok().as_deref() != Some(tikz.as_str()) {
+                            problems.push(format!("line {}: docs/img/{name}.tikz is out of date", b.line));
+                        }
                         if !warnings.is_empty() {
                             problems.push(format!("line {}: {name} draws with warnings: {warnings:?}", b.line));
                         }

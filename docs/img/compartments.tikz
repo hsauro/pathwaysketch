@@ -1,0 +1,41 @@
+% Made by pathwaysketch. Needs \usepackage{tikz}; the fonts follow the document.
+\begin{tikzpicture}[x=0.75pt, y=-0.75pt, line cap=round, line join=round]
+  \definecolor{psk111111}{HTML}{111111}
+  \definecolor{psk333333}{HTML}{333333}
+  \definecolor{psk666666}{HTML}{666666}
+  \definecolor{psk888888}{HTML}{888888}
+  \definecolor{pskaaaaaa}{HTML}{AAAAAA}
+  \definecolor{pskfafafa}{HTML}{FAFAFA}
+  \definecolor{pskwhite}{rgb}{1,1,1}
+  \path[fill=pskfafafa, draw=pskaaaaaa, line width=0.9pt, rounded corners=10.5pt, dash pattern=on 4.5pt off 3pt] (-18,-34) rectangle (85.68,45.6);
+  \node[text=psk888888, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{9}{10.8}\selectfont] at (13.34,-20) {outside};
+  \path[fill=pskfafafa, draw=pskaaaaaa, line width=0.9pt, rounded corners=10.5pt, dash pattern=on 4.5pt off 3pt] (142.92,-69.4) rectangle (522.92,48.8);
+  \node[text=psk888888, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{9}{10.8}\selectfont] at (174.92,-55.4) {Cytosol};
+  \draw[psk333333, line width=1.05pt] (77.84,13.8) -- (114.3,13.8);
+  \fill[psk333333] (71.68,13.8) -- (80.48,17.5) -- (80.48,10.1) -- cycle;
+  \draw[psk333333, line width=1.05pt] (114.3,13.8) -- (150.76,13.8);
+  \fill[psk333333] (156.92,13.8) -- (148.12,10.1) -- (148.12,17.5) -- cycle;
+  \draw[psk333333, line width=1.05pt] (232.6,13.8) -- (269.8,13.8);
+  \draw[psk333333, line width=1.05pt] (269.8,13.8) -- (311.67,13.8);
+  \fill[psk333333] (317.83,13.8) -- (309.03,10.1) -- (309.03,17.5) -- cycle;
+  \draw[psk333333, line width=1.05pt] (378.01,13.8) -- (413.92,13.8);
+  \fill[psk333333] (371.85,13.8) -- (380.65,17.5) -- (380.65,10.1) -- cycle;
+  \draw[psk333333, line width=1.05pt] (413.92,13.8) -- (450.92,13.8);
+  \fill[psk333333] (457.08,13.8) -- (448.28,10.1) -- (448.28,17.5) -- cycle;
+  \draw[psk333333, line width=1.05pt] (245.89,-18.2) .. controls (246.37,-1.05) and (249.51,13.8) .. (269.8,13.8);
+  \draw[psk333333, line width=1.05pt] (269.8,13.8) .. controls (287.61,13.8) and (292.2,2.35) .. (293.39,-12.05);
+  \fill[psk333333] (293.71,-18.2) -- (289.72,-9.53) -- (297.11,-9.28) -- cycle;
+  \path[fill=pskwhite, draw=psk333333, line width=0.9pt, rounded corners=4.5pt] (0,0) rectangle (67.68,27.6);
+  \node[text=psk111111, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{9.75}{11.7}\selectfont] at (33.84,13.8) {Glucose};
+  \path[fill=pskwhite, draw=psk333333, line width=0.9pt, rounded corners=4.5pt] (160.92,0) rectangle (228.6,27.6);
+  \node[text=psk111111, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{9.75}{11.7}\selectfont] at (194.76,13.8) {Glucose};
+  \path[fill=pskwhite, draw=psk333333, line width=0.9pt, rounded corners=4.5pt] (321.83,0) rectangle (367.85,27.6);
+  \node[text=psk111111, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{9.75}{11.7}\selectfont] at (344.84,13.8) {G6P};
+  \path[fill=pskwhite, draw=psk333333, line width=0.9pt, rounded corners=4.5pt] (461.08,0) rectangle (504.92,27.6);
+  \node[text=psk111111, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{9.75}{11.7}\selectfont] at (483,13.8) {F6P};
+  \node[text=psk111111, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{8.25}{9.9}\selectfont] at (245.8,-27.8) {ATP};
+  \node[text=psk111111, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{8.25}{9.9}\selectfont] at (293.8,-27.8) {ADP};
+  \node[text=psk666666, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{8.25}{9.9}\selectfont\itshape] at (114.3,2.3) {UPT};
+  \node[text=psk666666, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{8.25}{9.9}\selectfont\itshape] at (269.8,25.3) {HK};
+  \node[text=psk666666, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{8.25}{9.9}\selectfont\itshape] at (413.92,2.3) {PGI};
+\end{tikzpicture}

@@ -1,0 +1,34 @@
+% Made by pathwaysketch. Needs \usepackage{tikz}; the fonts follow the document.
+\begin{tikzpicture}[x=0.75pt, y=-0.75pt, line cap=round, line join=round]
+  \definecolor{psk111111}{HTML}{111111}
+  \definecolor{psk333333}{HTML}{333333}
+  \definecolor{psk666666}{HTML}{666666}
+  \definecolor{pskdcebfa}{HTML}{DCEBFA}
+  \definecolor{pskfirebrick}{rgb}{.698,.132,.132}
+  \definecolor{pskhoneydew}{rgb}{.94,1,.94}
+  \draw[psk333333, line width=1.05pt] (20.69,31.6) -- (20.69,72.6);
+  \draw[psk333333, line width=1.05pt] (20.69,72.6) -- (20.69,107.44);
+  \fill[psk333333] (20.69,113.6) -- (24.39,104.8) -- (17,104.8) -- cycle;
+  \draw[pskfirebrick, line width=1.88pt] (20.69,149.2) -- (20.69,190.2);
+  \draw[pskfirebrick, line width=1.88pt] (20.69,190.2) -- (20.69,223.5);
+  \fill[pskfirebrick] (20.69,231.2) -- (25.31,220.2) -- (16.07,220.2) -- cycle;
+  \draw[psk333333, line width=1.05pt] (20.69,266.8) -- (20.69,309.3);
+  \draw[psk333333, line width=1.05pt] (20.69,309.3) -- (20.69,342.64);
+  \fill[psk333333] (20.69,348.8) -- (24.39,340) -- (17,340) -- cycle;
+  \draw[psk333333, line width=1.05pt] (52.69,48.65) .. controls (35.29,49.06) and (20.69,52.09) .. (20.69,72.6);
+  \draw[psk333333, line width=1.05pt] (20.69,72.6) .. controls (20.69,90.67) and (31.96,95.19) .. (46.54,96.28);
+  \fill[psk333333] (52.69,96.57) -- (44,92.63) -- (43.79,100.02) -- cycle;
+  \path[fill=pskdcebfa, draw=psk333333, line width=0.9pt, rounded corners=4.5pt] (6.36,0) rectangle (35.03,27.6);
+  \node[text=psk111111, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{9.75}{11.7}\selectfont] at (20.69,13.8) {A};
+  \path[fill=pskdcebfa, draw=psk333333, line width=0.9pt, rounded corners=4.5pt] (6.36,117.6) rectangle (35.03,145.2);
+  \node[text=psk111111, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{9.75}{11.7}\selectfont] at (20.69,131.4) {B};
+  \path[fill=pskdcebfa, draw=psk333333, line width=0.9pt, rounded corners=4.5pt] (6,235.2) rectangle (35.39,262.8);
+  \node[text=psk111111, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{9.75}{11.7}\selectfont] at (20.69,249) {C};
+  \path[fill=pskhoneydew, draw=psk333333, line width=0.9pt] (20.69,369.6) ellipse[x radius=15.52pt, y radius=12.6pt];
+  \node[text=psk111111, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{9.75}{11.7}\selectfont] at (20.69,369.6) {D};
+  \node[text=psk111111, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{6.75}{8.1}\selectfont] at (65.45,48.6) {ATP};
+  \node[text=psk111111, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{6.75}{8.1}\selectfont] at (65.94,96.6) {ADP};
+  \node[text=psk666666, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{8.25}{9.9}\selectfont\itshape] at (7.66,72.6) {R1};
+  \node[text=psk666666, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{8.25}{9.9}\selectfont\itshape] at (33.72,190.2) {R2};
+  \node[text=psk666666, inner sep=0pt, text height=0.7em, text depth=0.2em, font=\sffamily\fontsize{8.25}{9.9}\selectfont\itshape] at (33.72,309.3) {R3};
+\end{tikzpicture}

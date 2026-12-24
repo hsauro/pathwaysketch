@@ -1,0 +1,951 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  11pt,
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+% Added to the LaTeX version of the manual (see docs/build-pdf.ps1 or .sh).
+\usepackage{tikz}
+\usepackage{adjustbox}
+% Figures set their labels in \sffamily; Helvetica matches the layout's text widths.
+\usepackage[scaled=0.95]{helvet}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+% Keep each code example on one page.
+\usepackage{etoolbox}
+\BeforeBeginEnvironment{verbatim}{\par\medskip\noindent\begin{minipage}{\linewidth}}
+\AfterEndEnvironment{verbatim}{\end{minipage}\par\medskip}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={PathwaySketch manual},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={blue},
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{PathwaySketch manual}\label{pathwaysketch-manual}
+
+PathwaySketch draws biochemical pathways from a short text script. One
+script gives a figure (SVG, PDF or TikZ for LaTeX) and a plain Antimony
+model.
+
+\textbf{How it relates to Antimony.} A PathwaySketch script is
+Antimony\textquotesingle s reaction notation plus drawing commands.
+Antimony cannot read a script directly, but PathwaySketch converts both
+ways: it exports a script to a valid Antimony model, and it reads
+Antimony models. Only what the other side cannot hold is left out:
+drawing commands when going to Antimony; rules, events and annotations
+(kept as comments) when coming from it.
+\hyperref[pathwaysketch-and-antimony]{Section 2} has the details.
+
+\begin{center}\begin{adjustbox}{max width=\linewidth}\input{img/overview.tikz}\end{adjustbox}\end{center}
+
+\emph{This diagram was drawn by PathwaySketch from this script:}
+
+\begin{verbatim}
+pathway Overview
+  direction right
+  CONVERT: Ant -> Script
+  DRAW:    Script => Fig
+  Ant is "Antimony model (.ant)"
+  Script is "PathwaySketch script (.pds)"
+  Fig is "Figure: SVG, PDF, TikZ"
+  CONVERT is "import / export"
+  DRAW is "draw"
+  style species { fill: #F4F6F8 }
+  style Script { fill: #DCEBFA; width: 1.6 }
+  style reactions { font: 12 }
+end
+\end{verbatim}
+
+This manual explains the language with small examples. Every example
+script below is checked by the test suite, and every figure was drawn by
+PathwaySketch from the script shown with it.
+
+\textbf{Contents}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \hyperref[1-a-first-script]{A first script}
+\item
+  \hyperref[2-how-a-script-is-written]{How a script is written},
+  including \hyperref[pathwaysketch-and-antimony]{PathwaySketch and
+  Antimony}
+\item
+  \hyperref[3-reactions]{Reactions}
+\item
+  \hyperref[4-cofactors]{Cofactors}
+\item
+  \hyperref[5-regulation]{Regulation}
+\item
+  \hyperref[6-rate-laws-values-and-labels]{Rate laws, values and labels}
+\item
+  \hyperref[7-compartments]{Compartments}
+\item
+  \hyperref[8-layout]{Layout}
+\item
+  \hyperref[9-styles]{Styles}
+\item
+  \hyperref[10-antimony]{Antimony}
+\item
+  \hyperref[11-output-formats]{Output formats}
+\item
+  \hyperref[12-the-editor]{The editor}
+\item
+  \hyperref[13-error-messages]{Error messages}
+\item
+  \hyperref[14-quick-reference]{Quick reference}
+\end{enumerate}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{1. A first script}\label{1-a-first-script}
+
+\begin{verbatim}
+pathway First
+  R1: Glucose => G6P
+  R2: G6P -> F6P
+end
+\end{verbatim}
+
+\begin{center}\begin{adjustbox}{max width=\linewidth}\input{img/first.tikz}\end{adjustbox}\end{center}
+
+Each line inside \texttt{pathway\ ...\ end} is one statement.
+\texttt{R1:\ Glucose\ =\textgreater{}\ G6P} is a reaction named
+\texttt{R1} that turns glucose into glucose 6-phosphate. You never give
+coordinates: PathwaySketch works out where everything goes.
+
+To draw it, save the script as \texttt{first.pds} and run
+
+\begin{verbatim}
+pathwaysketch first.pds                 (writes first.svg)
+pathwaysketch edit first.pds            (opens the editor in your browser)
+\end{verbatim}
+
+\subsection{2. How a script is written}\label{2-how-a-script-is-written}
+
+\begin{itemize}
+\tightlist
+\item
+  A script starts with \texttt{pathway\ Name} and ends with
+  \texttt{end}.
+\item
+  One statement per line. A trailing \texttt{;} is allowed but not
+  needed.
+\item
+  \texttt{//} starts a comment, which runs to the end of the line.
+\item
+  Names contain letters, digits and \texttt{\_}, and do not start with a
+  digit. They are case-sensitive: \texttt{ATP} and \texttt{atp} are
+  different species.
+\item
+  Statements can come in any order. A species exists as soon as it is
+  used.
+\item
+  Species, reactions and compartments share one set of names, so a
+  reaction and a species cannot have the same name.
+\item
+  A few words are reserved because Antimony uses them, for example
+  \texttt{in}, \texttt{at}, \texttt{is}, \texttt{end}, \texttt{time},
+  \texttt{gamma} and \texttt{species}. You will get an error naming the
+  word if you use one.
+\end{itemize}
+
+\subsubsection{PathwaySketch and
+Antimony}\label{pathwaysketch-and-antimony}
+
+If you know Antimony, most of a script will look familiar. Reactions,
+rate laws, regulation, values, labels and functions are written the same
+way. PathwaySketch adds a few things that Antimony has no syntax for,
+because they are about the drawing:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3267}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3267}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3267}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+In a script
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Also Antimony?
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Meaning
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{R1:\ A\ +\ B\ =\textgreater{}\ C} & yes & a reaction \\
+\texttt{R1:\ A\ =\textgreater{}\ B\ ;\ k*A} & yes & a reaction with its
+rate law \\
+\texttt{I\ -\textbar{}\ R1}, \texttt{X\ -o\ R1} & yes & inhibition,
+activation \\
+\texttt{k\ =\ 0.5}, \texttt{A\ is\ "Alpha"} & yes & a value, a label \\
+\texttt{function\ f(x)\ ...\ end} & yes & a function \\
+\texttt{pathway\ Name\ ...\ end} & no: Antimony writes
+\texttt{model\ Name()\ ...\ end} & the whole script \\
+\texttt{R1:\ A\ =\textgreater{}\ B\ {[}ATP\ =\textgreater{}\ ADP{]}} &
+\textbf{no: PathwaySketch only} & cofactors, see
+\hyperref[4-cofactors]{section 4} \\
+\texttt{compartment\ c\ \{\ A,\ B\ \}} & no: Antimony writes
+\texttt{species\ A\ in\ c} & a compartment and its species \\
+\texttt{direction}, \texttt{align}, \texttt{place}, \texttt{cycle},
+\texttt{style} & no & layout and appearance \\
+\end{longtable}
+
+Antimony also wants a \texttt{;} at the end of each reaction; a script
+does not.
+
+So a script is not an Antimony file, and Antimony tools cannot read it
+directly. Export it instead, which translates everything that belongs to
+the model and drops the drawing statements:
+
+\begin{verbatim}
+pathwaysketch glycolysis.pds -o glycolysis.ant
+\end{verbatim}
+
+The other way round, an Antimony model can be imported into a script
+(see \hyperref[10-antimony]{section 10}).
+
+\subsection{3. Reactions}\label{3-reactions}
+
+A reaction is written \texttt{Name:\ reactants\ arrow\ products}.
+
+\begin{verbatim}
+pathway Kinds
+  IN:  => A                // a source: nothing on the left
+  R1:  A => B              // irreversible
+  R2:  B -> C              // reversible
+  R3:  C + D => 2 E        // two reactants, stoichiometry 2
+  OUT: E =>                // a sink: nothing on the right
+end
+\end{verbatim}
+
+\begin{center}\begin{adjustbox}{max width=\linewidth}\input{img/reactions.tikz}\end{adjustbox}\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{=\textgreater{}} is irreversible and drawn with one arrowhead.
+  \texttt{-\textgreater{}} is reversible and drawn with arrowheads at
+  both ends. This follows Antimony, where \texttt{-\textgreater{}} means
+  reversible.
+\item
+  Join several species with \texttt{+}. A number in front of a species
+  is its stoichiometry; numbers other than 1 are shown next to the line.
+\item
+  A side may be empty: \texttt{=\textgreater{}\ A} is a source and
+  \texttt{E\ =\textgreater{}} a sink. They are drawn with a free end.
+\item
+  \texttt{\$} in front of a species marks it as fixed (a boundary
+  species), as in Antimony:
+  \texttt{R0:\ \$Glucose\ =\textgreater{}\ G6P}. This only affects the
+  exported model.
+\end{itemize}
+
+\subsection{4. Cofactors}\label{4-cofactors}
+
+\textbf{The square brackets are PathwaySketch syntax, not Antimony.}
+They add no chemistry. They only say which species to draw beside a
+reaction, as a small arc, instead of in the main line of the pathway.
+
+\texttt{HK:\ Glucose\ =\textgreater{}\ G6P\ {[}ATP\ =\textgreater{}\ ADP{]}}
+reads: HK turns glucose into G6P, and at the same time ATP into ADP.
+Written as one reaction, that is
+\texttt{Glucose\ +\ ATP\ =\textgreater{}\ G6P\ +\ ADP}, which is exactly
+what the Antimony export contains. The species on the left of the arrow
+inside the brackets join the reactants; those on the right join the
+products:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4900}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4900}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+In a script
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Exported to Antimony
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{HK:\ Glucose\ =\textgreater{}\ G6P\ {[}ATP\ =\textgreater{}\ ADP{]}}
+& \texttt{HK:\ Glucose\ +\ ATP\ =\textgreater{}\ G6P\ +\ ADP;} \\
+\texttt{PDH:\ Pyruvate\ =\textgreater{}\ AcCoA\ {[}NAD\ +\ CoA\ =\textgreater{}\ NADH\ +\ CO2{]}}
+&
+\texttt{PDH:\ Pyruvate\ +\ NAD\ +\ CoA\ =\textgreater{}\ AcCoA\ +\ NADH\ +\ CO2;} \\
+\texttt{ENO:\ PG2\ -\textgreater{}\ PEP\ {[}-\textgreater{}\ H2O{]}} &
+\texttt{ENO:\ PG2\ -\textgreater{}\ PEP\ +\ H2O;} \\
+\end{longtable}
+
+Why bother? ATP, NAD and the like take part in many reactions. Drawn in
+the main line, they would pull the pathway apart and fill the figure
+with long lines. Writing
+\texttt{HK:\ Glucose\ +\ ATP\ =\textgreater{}\ G6P\ +\ ADP} without
+brackets is also correct; ATP and ADP are then drawn as ordinary species
+in the pathway.
+
+\begin{verbatim}
+pathway Cofactors
+  HK:  Glucose => G6P [ATP => ADP]
+  PGI: G6P -> F6P
+  PFK: F6P => F16BP [ATP => ADP]
+  PDH: Pyruvate => AcCoA [NAD + CoA => NADH + CO2]
+end
+\end{verbatim}
+
+\begin{center}\begin{adjustbox}{max width=\linewidth}\input{img/cofactors.tikz}\end{adjustbox}\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  Inside the brackets, inputs go on the left of the arrow and outputs on
+  the right. The arrow must match the reaction\textquotesingle s arrow
+  (\texttt{=\textgreater{}} with \texttt{=\textgreater{}},
+  \texttt{-\textgreater{}} with \texttt{-\textgreater{}}).
+\item
+  Either side may be empty: \texttt{{[}=\textgreater{}\ CO2{]}} releases
+  CO2 without a cofactor input.
+\item
+  Each use of a cofactor is drawn as its own copy, so ATP can appear at
+  many reactions without long lines across the figure. In the model all
+  copies are the same species.
+\item
+  The cofactor arc always shows the written direction, even for a
+  reversible reaction. \texttt{style\ ...\ \{\ arrow:\ double\ \}} puts
+  arrowheads on both ends (see \hyperref[9-styles]{Styles}).
+\item
+  Which species count as cofactors is your choice: anything can go in
+  brackets. When an Antimony model is imported, common cofactors are put
+  in brackets for you.
+\end{itemize}
+
+\subsection{5. Regulation}\label{5-regulation}
+
+\texttt{-\textbar{}} is inhibition and \texttt{-o} is activation. The
+species comes first, then the reaction it acts on.
+
+\begin{verbatim}
+pathway Regulation
+  R1: A => B
+  R2: B => C
+  R3: C => D
+  I -| R1         // an inhibitor that is not in any reaction
+  X -o R3         // an activator
+  D -| R1         // feedback from a species in the pathway
+end
+\end{verbatim}
+
+\begin{center}\begin{adjustbox}{max width=\linewidth}\input{img/regulation.tikz}\end{adjustbox}\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  A regulator that takes part in no reaction (here \texttt{I} and
+  \texttt{X}) gets its own small copy next to the reaction, with a short
+  line.
+\item
+  A regulator that is already in the pathway (here \texttt{D}) is
+  connected by a line from its place in the pathway: feedback or
+  feedforward. By default that line is made of horizontal and vertical
+  pieces that go around the pathway.
+\item
+  \texttt{style\ regulations\ \{\ route:\ curved\ \}} draws those lines
+  as single arcs instead:
+\end{itemize}
+
+\begin{verbatim}
+pathway RegulationCurved
+  R1: A => B
+  R2: B => C
+  R3: C => D
+  D -| R1
+  style regulations { route: curved }
+end
+\end{verbatim}
+
+\begin{center}\begin{adjustbox}{max width=\linewidth}\input{img/regulation-curved.tikz}\end{adjustbox}\end{center}
+
+\subsection{6. Rate laws, values and
+labels}\label{6-rate-laws-values-and-labels}
+
+None of these change the layout. They make the script a complete kinetic
+model, which is exported to Antimony.
+
+\begin{verbatim}
+pathway Kinetics
+  HK:  Glucose => G6P [ATP => ADP] ; Vm*Glucose/(Km + Glucose)
+  PGI: G6P -> F6P ; kf*G6P - kr*F6P
+
+  Vm = 10
+  Km = 0.1
+  kf = 2*kr             // a value may be an expression
+  kr = 1
+  Glucose = 5           // a species value is its initial amount
+
+  G6P is "Glucose 6-phosphate"
+end
+\end{verbatim}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Rate law:} everything after \texttt{;} on a reaction line. It
+  is passed to Antimony unchanged; PathwaySketch does not check it.
+\item
+  \textbf{Values:} \texttt{name\ =\ value}, where the value is a number
+  or an expression, one per line.
+\item
+  \textbf{Labels:} \texttt{name\ is\ "text"} sets the text shown for a
+  species, reaction or compartment. Use it for long names or names with
+  spaces and punctuation. The label replaces the name in the figure.
+\item
+  \textbf{Functions:} Antimony function definitions can be included as a
+  block. They are passed to the export unchanged:
+\end{itemize}
+
+\begin{verbatim}
+pathway WithFunction
+  R1: S => P ; mm(S, Vm, Km)
+  function mm(S, V, K)
+    V*S/(K + S)
+  end
+end
+\end{verbatim}
+
+\subsection{7. Compartments}\label{7-compartments}
+
+\texttt{compartment\ name\ \{\ species,\ ...\ \}} puts species in a
+compartment. A compartment is outlined with a dashed box around its
+species and their reactions.
+
+\begin{verbatim}
+pathway Transport
+  direction right
+  UPT: Glc_out -> Glc_in
+  HK:  Glc_in => G6P [ATP => ADP]
+  PGI: G6P -> F6P
+
+  Glc_out is "Glucose"
+  Glc_in is "Glucose"
+  compartment outside { Glc_out }
+  compartment cell { Glc_in, G6P, F6P, ATP, ADP }
+  cell is "Cytosol"
+end
+\end{verbatim}
+
+\begin{center}\begin{adjustbox}{max width=\linewidth}\input{img/compartments.tikz}\end{adjustbox}\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  A species belongs to one compartment. To draw transport, use two
+  species (here \texttt{Glc\_out} and \texttt{Glc\_in}) and give both
+  the same label.
+\item
+  A compartment\textquotesingle s label is shown in its top left corner.
+\item
+  If a species from elsewhere ends up inside a
+  compartment\textquotesingle s box, the outline is left out and you get
+  a warning. Rearranging with \texttt{align} or \texttt{place} usually
+  fixes it.
+\end{itemize}
+
+\subsection{8. Layout}\label{8-layout}
+
+PathwaySketch places species in levels along the direction of flow: each
+species goes below (or after) the species it is made from. Within a
+level, species are spread out so that lines are as straight as possible.
+Cofactors, regulators and labels then take the least crowded spot near
+their reaction.
+
+The statements in this section adjust that layout. They are not exported
+to Antimony.
+
+\subsubsection{direction}\label{direction}
+
+\texttt{direction\ down} (the default), \texttt{up}, \texttt{left} or
+\texttt{right} sets which way the pathway flows. The compartment example
+above uses \texttt{direction\ right}.
+
+\subsubsection{align}\label{align}
+
+\texttt{align\ row:\ A,\ B,\ ...} puts species on one horizontal line,
+and \texttt{align\ column:\ A,\ B,\ ...} on one vertical line, whatever
+the direction of flow. Species side by side on one level appear in the
+order listed.
+
+Without \texttt{align}, the triose phosphates of aldolase end up one
+under the other, because GAP is made from DHAP:
+
+\begin{verbatim}
+pathway Branch
+  ALD:   F16BP -> DHAP + GAP
+  TPI:   DHAP -> GAP
+  GAPDH: GAP -> BPG [NAD + Pi -> NADH]
+end
+\end{verbatim}
+
+\begin{center}\begin{adjustbox}{max width=\linewidth}\input{img/branch.tikz}\end{adjustbox}\end{center}
+
+With \texttt{align\ row:\ DHAP,\ GAP} they sit side by side, as in a
+textbook:
+
+\begin{verbatim}
+pathway BranchAligned
+  ALD:   F16BP -> DHAP + GAP
+  TPI:   DHAP -> GAP
+  GAPDH: GAP -> BPG [NAD + Pi -> NADH]
+  align row: DHAP, GAP
+end
+\end{verbatim}
+
+\begin{center}\begin{adjustbox}{max width=\linewidth}\input{img/branch-aligned.tikz}\end{adjustbox}\end{center}
+
+\subsubsection{place}\label{place}
+
+\texttt{place} moves one species. It can be placed next to another
+species or next to a reaction, or at fixed coordinates:
+
+\begin{verbatim}
+place F26BP left of PFK          // next to a reaction
+place M below G6P by 80          // 80 between centers
+place X at (40, 120)             // pixels, y pointing down
+\end{verbatim}
+
+The relations are \texttt{left\ of}, \texttt{right\ of}, \texttt{above}
+and \texttt{below}. Without \texttt{by}, the two boxes are 45 apart.
+With \texttt{at}, (0, 0) is the top left corner of the automatic layout.
+
+A regulator copy normally goes on the side away from the cofactors. Here
+\texttt{place} puts it on the other side:
+
+\begin{verbatim}
+pathway Place
+  R1: A => B [ATP => ADP]
+  R2: B => C
+  M -| R2
+  place M right of R2
+end
+\end{verbatim}
+
+\begin{center}\begin{adjustbox}{max width=\linewidth}\input{img/place.tikz}\end{adjustbox}\end{center}
+
+Rules for \texttt{place}:
+
+\begin{itemize}
+\tightlist
+\item
+  A species in the main pathway can be placed only next to another such
+  species, or at coordinates. The rest of the layout does not move to
+  make room.
+\item
+  A cofactor or regulator copy can be placed next to anything, as long
+  as that species is drawn only once. A species drawn several times (ATP
+  at three reactions) cannot be placed, because it is not clear which
+  copy to move.
+\item
+  A species can be positioned by only one statement: \texttt{place},
+  \texttt{align} or \texttt{cycle}.
+\end{itemize}
+
+\subsubsection{cycle}\label{cycle}
+
+\texttt{cycle\ Name:\ A,\ B,\ C,\ ...} draws the listed species on a
+circle, the first one at the top, going \texttt{clockwise} (the default)
+or \texttt{counterclockwise}. The reactions between them must still be
+written; \texttt{cycle} only arranges.
+
+\begin{verbatim}
+pathway Cycle
+  R1: S + A => B
+  R2: B -> C
+  R3: C => D [NAD => NADH]
+  R4: D -> A
+  cycle K clockwise: A, B, C, D
+end
+\end{verbatim}
+
+\begin{center}\begin{adjustbox}{max width=\linewidth}\input{img/cycle.tikz}\end{adjustbox}\end{center}
+
+A species that joins the cycle from outside (here \texttt{S}) comes in
+from above. The cofactors of cycle reactions go on the outside of the
+circle.
+
+\subsubsection{Reactions that skip
+steps}\label{reactions-that-skip-steps}
+
+A reaction that jumps over several species, such as a bypass, bends
+around the pathway in one arc. \texttt{route:\ straight} draws it in
+horizontal and vertical pieces instead:
+
+\begin{verbatim}
+pathway Skip
+  R1: A => B
+  R2: B => C
+  R3: C => D
+  R4: A => D
+end
+\end{verbatim}
+
+\begin{center}\begin{adjustbox}{max width=\linewidth}\input{img/skip.tikz}\end{adjustbox}\end{center}
+
+\begin{verbatim}
+pathway SkipStraight
+  R1: A => B
+  R2: B => C
+  R3: C => D
+  R4: A => D
+  style R4 { route: straight }
+end
+\end{verbatim}
+
+\begin{center}\begin{adjustbox}{max width=\linewidth}\input{img/skip-straight.tikz}\end{adjustbox}\end{center}
+
+\texttt{style\ reactions\ \{\ route:\ straight\ \}} does this for every
+reaction. It only changes reactions that have to go around something.
+
+\subsection{9. Styles}\label{9-styles}
+
+\texttt{style\ target\ \{\ property:\ value;\ ...\ \}} changes how
+things look. The target is a species or reaction name, or one of the
+groups \texttt{species}, \texttt{cofactors}, \texttt{reactions} and
+\texttt{regulations}.
+
+\begin{verbatim}
+pathway Styles
+  R1: A => B [ATP => ADP]
+  R2: B => C
+  R3: C => D
+  style species { fill: #DCEBFA }
+  style D { shape: ellipse; fill: honeydew }
+  style R2 { stroke: firebrick; width: 2.5 }
+  style cofactors { font: 9 }
+end
+\end{verbatim}
+
+\begin{center}\begin{adjustbox}{max width=\linewidth}\input{img/styles.tikz}\end{adjustbox}\end{center}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3267}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3267}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3267}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Property
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Values
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Used for
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{fill} & a color name, \texttt{\#RRGGBB}, or \texttt{none} &
+species, cofactors \\
+\texttt{stroke} & the same & species outlines, reaction and regulation
+lines \\
+\texttt{width} & a number (line width) & outlines and lines \\
+\texttt{font} & a number (font size) & text \\
+\texttt{shape} & \texttt{rounded}, \texttt{rect}, \texttt{ellipse},
+\texttt{none} & species, cofactors \\
+\texttt{arrow} & \texttt{single}, \texttt{double} & reactions \\
+\texttt{route} & \texttt{straight}, \texttt{curved} & reactions,
+\texttt{regulations} \\
+\end{longtable}
+
+\begin{itemize}
+\tightlist
+\item
+  Colors are the usual web color names (\texttt{firebrick},
+  \texttt{honeydew}, \texttt{steelblue}, ...) or hex codes like
+  \texttt{\#DCEBFA}.
+\item
+  A style for one name wins over a style for its group, so
+  \texttt{style\ D} above overrides \texttt{style\ species} for D.
+\item
+  A reaction\textquotesingle s color and width also apply to the
+  regulation lines that end at it.
+\item
+  Defaults: species are white rounded boxes with dark outlines;
+  cofactors are plain text in a smaller font; lines are dark gray.
+\end{itemize}
+
+\subsection{10. Antimony}\label{10-antimony}
+
+\subsubsection{Export}\label{export}
+
+\texttt{pathwaysketch\ model.pds\ -o\ model.ant} writes a plain Antimony
+model. Cofactors join their reactions, regulation becomes Antimony
+interactions, and rate laws, values, functions, compartments and labels
+are kept. Layout and styles are left out because Antimony has no place
+for them.
+
+\subsubsection{Import}\label{import}
+
+An Antimony model can be drawn directly, or turned into a script to
+edit:
+
+\begin{verbatim}
+pathwaysketch model.ant                     (figure)
+pathwaysketch model.ant -o model.pds        (script to edit)
+pathwaysketch edit model.ant                (imports into model.pds and opens the editor)
+\end{verbatim}
+
+\begin{itemize}
+\tightlist
+\item
+  Common cofactors (ATP, ADP, NAD, NADH, NADP, NADPH, CoA, Pi, H2O, CO2
+  and others) are put in brackets, so
+  \texttt{HK:\ Glucose\ +\ ATP\ =\textgreater{}\ G6P\ +\ ADP} becomes
+  \texttt{HK:\ Glucose\ =\textgreater{}\ G6P\ {[}ATP\ =\textgreater{}\ ADP{]}}.
+  Names are matched without case, ignoring compartment suffixes such as
+  \texttt{\_c}. If all the species on one side of a reaction are
+  cofactors, they stay in the main flow. \texttt{-\/-cofactors\ A,B,C}
+  replaces the list, and \texttt{-\/-cofactors\ none} turns it off.
+\item
+  Anything that cannot be drawn is listed as comments at the end of the
+  script: rules, events, species in no reaction, and species that appear
+  in a rate law without being reactants (these may be regulators:
+  uncomment a line to draw it).
+\item
+  Annotations (units, SBO terms, links, notes) and reaction display
+  names are left out. \texttt{-\/-ids} also uses species ids instead of
+  display names.
+\item
+  Exporting an imported script gives back the same reactions, rate laws
+  and stoichiometry as the original.
+\end{itemize}
+
+\subsection{11. Output formats}\label{11-output-formats}
+
+The extension of the output file picks the format:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4900}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.4900}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Output
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What it is
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{-o\ fig.svg} & SVG figure (the default). Opens in any browser;
+edit it in Inkscape. \\
+\texttt{-o\ fig.pdf} & PDF. \textbf{Needs LaTeX} (TeX Live or MiKTeX):
+it runs \texttt{pdflatex}. \\
+\texttt{-o\ fig.tikz} & A TikZ picture to paste or
+\texttt{\textbackslash{}input} into a LaTeX document that loads
+\texttt{tikz}. \\
+\texttt{-o\ fig.tex} & A complete LaTeX document that compiles on its
+own with \texttt{pdflatex}. \\
+\texttt{-o\ model.ant} & An Antimony model. \\
+\texttt{-o\ model.pds} & A script, from Antimony input. \\
+\end{longtable}
+
+Without LaTeX, PDF output stops with a message that says so; use SVG, or
+write \texttt{.tex} and compile it elsewhere. If \texttt{pdflatex} is
+installed but not found, set the environment variable
+\texttt{PATHWAYSKETCH\_LATEX} to its full path.
+
+In a LaTeX document, a TikZ picture can be scaled like any figure:
+
+\begin{verbatim}
+\begin{figure}
+  \centering
+  \resizebox{0.6\linewidth}{!}{\input{fig.tikz}}
+  \caption{Glycolysis.}
+\end{figure}
+\end{verbatim}
+
+\subsection{12. The editor}\label{12-the-editor}
+
+\texttt{pathwaysketch\ edit\ file.pds} opens an editor in your browser,
+with the script on the left and the figure on the right. The figure is
+redrawn as you type.
+
+\begin{itemize}
+\tightlist
+\item
+  Errors are listed under the script and marked in the margin; click one
+  to go to its line. The last good figure stays visible, greyed out,
+  until the error is fixed.
+\item
+  \textbf{Save} (or Ctrl+S) writes the file. A file that does not exist
+  yet is created on the first save.
+\item
+  \textbf{Export} downloads SVG, PDF, TikZ picture, TikZ document or
+  Antimony. \textbf{Copy TikZ} copies the TikZ picture to the clipboard.
+\item
+  \textbf{Import Antimony} turns an Antimony file into a script in the
+  editor.
+\item
+  \textbf{Examples} loads one of the example scripts, and \textbf{Help}
+  shows a short reference.
+\item
+  The editor runs only on your computer. Stop it with Ctrl+C in the
+  terminal where you started it; closing the browser tab does not stop
+  it.
+\end{itemize}
+
+\subsection{13. Error messages}\label{13-error-messages}
+
+Errors give the line and column, and every bad line is reported, not
+just the first. A few common ones:
+
+\begin{verbatim}
+pathway Mismatch
+  HK: Glucose => G6P [ATP -> ADP]
+end
+\end{verbatim}
+
+\texttt{2:27:\ error:\ the\ arrow\ inside\ {[}...{]}\ must\ match\ the\ reaction\textquotesingle{}s\ arrow}.
+HK is irreversible (\texttt{=\textgreater{}}), so its cofactors must use
+\texttt{=\textgreater{}} too.
+
+\begin{verbatim}
+pathway Typo
+  PFK: F6P => F16BP
+  ATP -| PFX
+end
+\end{verbatim}
+
+\texttt{3:10:\ error:\ \textquotesingle{}PFX\textquotesingle{}\ is\ not\ a\ reaction}.
+A regulation must name a reaction.
+
+\begin{verbatim}
+pathway Reserved
+  R1: A => gamma
+end
+\end{verbatim}
+
+\texttt{2:12:\ error:\ \textquotesingle{}gamma\textquotesingle{}\ is\ a\ reserved\ word\ in\ Antimony;\ choose\ another\ name}.
+
+\begin{verbatim}
+pathway Ambiguous
+  HK:  Glucose => G6P [ATP => ADP]
+  PFK: F6P => F16BP [ATP => ADP]
+  place ATP left of HK
+end
+\end{verbatim}
+
+\texttt{4:9:\ error:\ \textquotesingle{}ATP\textquotesingle{}\ is\ drawn\ 2\ times,\ so\ \textquotesingle{}place\textquotesingle{}\ cannot\ tell\ which\ one\ to\ move}.
+
+Warnings do not stop the figure. They say when two things overlap, or
+when a compartment could not be outlined, and usually suggest
+\texttt{place} or \texttt{align}.
+
+\subsection{14. Quick reference}\label{14-quick-reference}
+
+\begin{verbatim}
+pathway Name
+  // model (exported to Antimony)
+  R1: A + 2 B => C                 // irreversible; -> is reversible
+  R2: C -> D [ATP -> ADP]          // cofactors in brackets
+  R3: => A                         // source;  R4: D =>  is a sink
+  R5: $X => A                      // $ marks a fixed species
+  R6: A => B ; k1*A                // rate law after ;
+  I -| R1                          // inhibition
+  X -o R2                          // activation
+  k1 = 0.5                         // value or expression
+  A is "Alpha"                     // label
+  compartment cell { A, B, C }
+  function f(x)                    // Antimony function, passed through
+    2*x
+  end
+
+  // drawing (not exported)
+  direction down                   // up, left, right
+  align row: B, C                  // or column
+  place I left of R1               // right of, above, below; by N; at (x, y)
+  cycle K clockwise: A, D, X       // counterclockwise
+  style species { fill: #DCEBFA }  // groups: species, cofactors, reactions, regulations
+  style R1 { stroke: firebrick; width: 2; route: straight; arrow: double }
+end
+\end{verbatim}
+
+The formal grammar is in the \href{../README.md\#grammar}{README}.
+
+\textbf{Current limits}
+
+\begin{itemize}
+\tightlist
+\item
+  One copy of a repeated cofactor cannot be moved or styled on its own.
+\item
+  A species belongs to one compartment; write transport with two
+  species.
+\item
+  The layout suits metabolic pathways best. Signaling networks built
+  from binding steps can come out tangled.
+\item
+  Drawing is limited to 500 reactions.
+\end{itemize}
+
+\end{document}

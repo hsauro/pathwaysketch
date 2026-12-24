@@ -211,6 +211,11 @@ A new output format only has to handle the few shapes in `scene.rs`.
 
 `cargo test` runs the tests.
 
+The PDF manual is rebuilt from `docs/manual.md` with pandoc and LaTeX, which also
+writes `docs/manual.tex`; the figures are PathwaySketch's own TikZ (`docs/img/*.tikz`):
+`powershell -ExecutionPolicy Bypass -File docs\build-pdf.ps1` on Windows, or
+`sh docs/build-pdf.sh` on Linux, macOS or Git Bash.
+
 ## License
 
 MIT; see [LICENSE](LICENSE).
