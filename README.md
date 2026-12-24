@@ -5,6 +5,12 @@
 A small text language for drawing biochemical pathways. One script gives a figure
 (SVG, PDF or TikZ) and a plain Antimony model.
 
+**Antimony:** a PathwaySketch script is Antimony's reaction notation plus drawing
+commands. Antimony cannot read a script directly, but PathwaySketch converts both
+ways: it exports a script to a valid Antimony model (`-o model.ant`), and it reads
+Antimony models. Only what the other side cannot hold is left out (drawing
+commands one way; rules, events and annotations, kept as comments, the other).
+
 **New here? Read the [manual](docs/manual.md)**: every statement explained with a
 small example and the figure it draws. This README is the short reference.
 
