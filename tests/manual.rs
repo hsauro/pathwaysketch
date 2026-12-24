@@ -97,3 +97,19 @@ fn manual_examples_are_valid_and_figures_are_current() {
     assert!(figures >= 10, "only {figures} figures found");
     assert!(problems.is_empty(), "{}", problems.join("\n"));
 }
+
+/// The cofactor table in section 4 shows script lines and their Antimony export.
+#[test]
+fn cofactor_table_matches_the_export() {
+    let manual = std::fs::read_to_string("docs/manual.md").unwrap();
+    let section = &manual[manual.find("## 4. Cofactors").unwrap()..manual.find("## 5. Regulation").unwrap()];
+    let mut rows = 0;
+    for line in section.lines().filter(|l| l.starts_with("| `")) {
+        let cells: Vec<&str> = line.split('`').collect();
+        let (script, antimony) = (cells[1], cells[3]);
+        let ant = pathwaysketch::to_antimony(&format!("pathway T\n  {script}\nend\n")).unwrap();
+        assert!(ant.contains(&format!("  {antimony}\n")), "{script} exports as\n{ant}");
+        rows += 1;
+    }
+    assert_eq!(rows, 3);
+}

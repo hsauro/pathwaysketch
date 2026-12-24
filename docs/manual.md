@@ -63,6 +63,38 @@ pathwaysketch edit first.pds            (opens the editor in your browser)
   `is`, `end`, `time`, `gamma` and `species`. You will get an error naming the word
   if you use one.
 
+### PathwaySketch and Antimony
+
+If you know Antimony, most of a script will look familiar. Reactions, rate laws,
+regulation, values, labels and functions are written the same way. PathwaySketch
+adds a few things that Antimony has no syntax for, because they are about the
+drawing:
+
+| In a script | Also Antimony? | Meaning |
+|---|---|---|
+| `R1: A + B => C` | yes | a reaction |
+| `R1: A => B ; k*A` | yes | a reaction with its rate law |
+| `I -\| R1`, `X -o R1` | yes | inhibition, activation |
+| `k = 0.5`, `A is "Alpha"` | yes | a value, a label |
+| `function f(x) ... end` | yes | a function |
+| `pathway Name ... end` | no: Antimony writes `model Name() ... end` | the whole script |
+| `R1: A => B [ATP => ADP]` | **no: PathwaySketch only** | cofactors, see [section 4](#4-cofactors) |
+| `compartment c { A, B }` | no: Antimony writes `species A in c` | a compartment and its species |
+| `direction`, `align`, `place`, `cycle`, `style` | no | layout and appearance |
+
+Antimony also wants a `;` at the end of each reaction; a script does not.
+
+So a script is not an Antimony file, and Antimony tools cannot read it directly.
+Export it instead, which translates everything that belongs to the model and drops
+the drawing statements:
+
+```
+pathwaysketch glycolysis.pds -o glycolysis.ant
+```
+
+The other way round, an Antimony model can be imported into a script (see
+[section 10](#10-antimony)).
+
 ## 3. Reactions
 
 A reaction is written `Name: reactants arrow products`.
@@ -91,9 +123,25 @@ end
 
 ## 4. Cofactors
 
-Square brackets after a reaction hold its cofactors: species that take part but
-are not the main flow, such as ATP and NADH. They are drawn as small arcs beside
-the reaction instead of in the main line.
+**The square brackets are PathwaySketch syntax, not Antimony.** They add no
+chemistry. They only say which species to draw beside a reaction, as a small arc,
+instead of in the main line of the pathway.
+
+`HK: Glucose => G6P [ATP => ADP]` reads: HK turns glucose into G6P, and at the same
+time ATP into ADP. Written as one reaction, that is `Glucose + ATP => G6P + ADP`,
+which is exactly what the Antimony export contains. The species on the left of the
+arrow inside the brackets join the reactants; those on the right join the products:
+
+| In a script | Exported to Antimony |
+|---|---|
+| `HK: Glucose => G6P [ATP => ADP]` | `HK: Glucose + ATP => G6P + ADP;` |
+| `PDH: Pyruvate => AcCoA [NAD + CoA => NADH + CO2]` | `PDH: Pyruvate + NAD + CoA => AcCoA + NADH + CO2;` |
+| `ENO: PG2 -> PEP [-> H2O]` | `ENO: PG2 -> PEP + H2O;` |
+
+Why bother? ATP, NAD and the like take part in many reactions. Drawn in the main
+line, they would pull the pathway apart and fill the figure with long lines.
+Writing `HK: Glucose + ATP => G6P + ADP` without brackets is also correct; ATP and
+ADP are then drawn as ordinary species in the pathway.
 
 <!-- figure: cofactors -->
 ```
@@ -116,7 +164,8 @@ end
 - The cofactor arc always shows the written direction, even for a reversible
   reaction. `style ... { arrow: double }` puts arrowheads on both ends (see
   [Styles](#9-styles)).
-- When exported, cofactors simply join the reaction: `HK: Glucose + ATP => G6P + ADP`.
+- Which species count as cofactors is your choice: anything can go in brackets.
+  When an Antimony model is imported, common cofactors are put in brackets for you.
 
 ## 5. Regulation
 
@@ -427,7 +476,8 @@ pathwaysketch edit model.ant                (imports into model.pds and opens th
 ```
 
 - Common cofactors (ATP, ADP, NAD, NADH, NADP, NADPH, CoA, Pi, H2O, CO2 and others)
-  are put in brackets. Names are matched without case, ignoring compartment
+  are put in brackets, so `HK: Glucose + ATP => G6P + ADP` becomes
+  `HK: Glucose => G6P [ATP => ADP]`. Names are matched without case, ignoring compartment
   suffixes such as `_c`. If all the species on one side of a reaction are
   cofactors, they stay in the main flow. `--cofactors A,B,C` replaces the list, and
   `--cofactors none` turns it off.
