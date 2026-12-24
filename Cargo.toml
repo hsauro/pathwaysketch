@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2021"
 description = "A small text language for drawing biochemical pathways"
 repository = "https://github.com/hsauro/pathwaysketch"
+license = "MIT"
 
 [lib]
 name = "pathwaysketch"

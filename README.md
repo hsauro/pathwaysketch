@@ -165,3 +165,7 @@ exports the result, and `layout` turns it into shapes (`scene`) that `svg` write
 A new output format only has to handle the few shapes in `scene.rs`.
 
 `cargo test` runs the tests.
+
+## License
+
+MIT; see [LICENSE](LICENSE).
