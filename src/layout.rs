@@ -998,6 +998,7 @@ fn straight_route(
     first: f64,
     one_side: bool,
     via: Option<model::Side>,
+    end_at: Option<f64>,
     stop: f64,
     world: &World,
 ) -> (Vec<P>, f64, bool) {
@@ -1009,7 +1010,13 @@ fn straight_route(
     for (k, &side) in sides.iter().enumerate() {
         let n = snap(at.d.normal() * side);
         let along = p(n.y.abs(), n.x.abs());
-        for (i, slide) in [0.0, -12.0, 12.0].into_iter().enumerate() {
+        // Where the line may end beside the middle of the reaction, unless its
+        // place was given (see `spread`).
+        let slides = match end_at {
+            Some(at) => vec![at],
+            None => vec![0.0, -12.0, 12.0],
+        };
+        for (i, slide) in slides.into_iter().enumerate() {
             let end = at.j + along * slide;
             let v = r.c - end;
             let (out, level) = (v.dot(n), v.dot(along));
@@ -1320,6 +1327,7 @@ fn place_cofactors(
 ) -> Vec<f64> {
     let mut sides = vec![0.0; m.reactions.len()];
     for (ri, &Junction { j, d, outward }) in junctions.iter().enumerate() {
+        let spread = reaction_style(m, ri).spread.unwrap_or(24.0);
         let mine: Vec<&Cofactor> = cofactors.iter().filter(|c| c.rxn == ri).collect();
         if mine.is_empty() {
             continue;
@@ -1335,7 +1343,7 @@ fn place_cofactors(
                     let half = r.hw * d.x.abs() + r.hh * d.y.abs();
                     let out = r.hw * n.x.abs() + r.hh * n.y.abs();
                     let u = &mut used[usize::from(c.input)];
-                    let along = if *u == 0.0 { f64::max(24.0, half + 8.0) } else { *u + half + 6.0 };
+                    let along = if *u == 0.0 { f64::max(spread, half + 8.0) } else { *u + half + 6.0 };
                     *u = along + half;
                     let sign = if c.input { -1.0 } else { 1.0 };
                     spots.push(Rect { c: j + d * (sign * along) + n * (34.0 + extra + out), ..r });
@@ -1404,6 +1412,26 @@ fn place_regulators(
             is || (g.activates && other_row)
         })
         .collect();
+    // With `spread`, the lines from species in the pathway that regulate one
+    // reaction end at evenly spaced points across the middle, in the order of
+    // where they come from.
+    let mut end_slot: Vec<Option<f64>> = vec![None; m.regulations.len()];
+    for (ri, junction) in junctions.iter().enumerate() {
+        let Some(spread) = reaction_style(m, ri).spread else { continue };
+        let mut mine: Vec<(usize, f64)> = (0..m.regulations.len())
+            .filter(|g| m.regulations[*g].rxn == ri && m.species[m.regulations[*g].sp].main)
+            .map(|g| (g, (nodes[regulators[g]].rect.c - junction.j).dot(junction.d)))
+            .collect();
+        if mine.len() < 2 {
+            continue;
+        }
+        mine.sort_by(|a, b| a.1.total_cmp(&b.1));
+        let reach = (spread - 14.0).max(8.0) * 0.6;
+        let k = mine.len() as f64 - 1.0;
+        for (i, (g, _)) in mine.into_iter().enumerate() {
+            end_slot[g] = Some(-reach + 2.0 * reach * i as f64 / k);
+        }
+    }
     // Fixed copies first, then free copies, then species in the main flow.
     let mut order: Vec<usize> = (0..regulators.len()).collect();
     order.sort_by_key(|g| (m.species[m.regulations[*g].sp].main, !nodes[regulators[*g]].placed));
@@ -1455,13 +1483,14 @@ fn place_regulators(
         // direct too, unless a routed line would cross clearly less.
         // The routed line is worked out only when it is needed: it is the slow part.
         let mut routed = None;
-        let route_it = || straight_route(r, node, &junctions[reg.rxn], first, paired(m, reg.rxn), via, stop, world);
+        let end_at = end_slot[g];
+        let route_it = || straight_route(r, node, &junctions[reg.rxn], first, paired(m, reg.rxn), via, end_at, stop, world);
         // `via` asks for a routed line; `route: direct` for a straight one.
         let direct = !m.species[reg.sp].main
             || route == Some(model::Route::Direct)
             || (is_signal[g] && route.is_none() && via.is_none() && {
                 let n = d.normal() * if v.dot(d.normal()) < 0.0 { -1.0 } else { 1.0 };
-                let slide = (v.dot(d) * 0.35).clamp(-13.0, 13.0);
+                let slide = end_at.unwrap_or((v.dot(d) * 0.35).clamp(-13.0, 13.0));
                 let line = Cubic::line(r.c, j + n * stop + d * slide).leave_rect(r.grow(2.0));
                 let cost = world.curve_cost(&line, &[node]);
                 cost < 6.0 || {
@@ -1487,7 +1516,7 @@ fn place_regulators(
             rounded(&pts)
         } else if direct {
             let n = d.normal() * if v.dot(d.normal()) < 0.0 { -1.0 } else { 1.0 };
-            let slide = (v.dot(d) * 0.35).clamp(-13.0, 13.0);
+            let slide = end_slot[g].unwrap_or((v.dot(d) * 0.35).clamp(-13.0, 13.0));
             vec![Cubic::line(r.c, j + n * stop + d * slide)]
         } else {
             let lateral = v.dot(d.normal());

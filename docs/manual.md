@@ -598,12 +598,18 @@ end
 | `arrow` | `single`, `double` | reactions |
 | `route` | `straight`, `curved`; for regulations also `direct` | reactions, regulations |
 | `via` | `left`, `right`, `above`, `below` | regulations |
+| `spread` | a distance in pixels (default 24) | reactions |
 
 - Colors are the usual web color names (`firebrick`, `honeydew`, `steelblue`, ...)
   or hex codes like `#DCEBFA`.
 - A style for one name wins over a style for its group, so `style D` above
   overrides `style species` for D.
 - A reaction's color and width also apply to the regulation lines that end at it.
+- `spread` moves a reaction's cofactors further from its middle. Use it when a
+  reaction has cofactors and several regulators, so the regulation lines have room:
+  they then end at evenly spaced points between the cofactors. The Ras to ERK
+  example uses `style GEF { spread: 48 }` for its GTP/GDP exchange, which is
+  activated by the receptor and inhibited by ERK feedback.
 - Defaults: species are white rounded boxes with dark outlines; cofactors are plain
   text in a smaller font; lines are dark gray.
 
@@ -766,6 +772,7 @@ pathway Name
   style species { fill: #DCEBFA }  // groups: species, cofactors, reactions, regulations
   style R1 { stroke: firebrick; width: 2; route: straight; arrow: double }
   style n1 { route: straight; via: left }   // one named regulation
+  style R2 { spread: 48 }          // more room between R2's cofactors
 end
 ```
 

@@ -639,3 +639,29 @@ fn the_mitotic_trigger_draws_without_crossings() {
     let y = |t: &str| text_at(&svg, t, 0).1;
     assert!(y("Wee1") < y("Cdc2 (active)") && y("Cdc2 (active)") < y("Cdc25"));
 }
+
+#[test]
+fn spread_widens_cofactors_and_spaces_regulation_lines() {
+    let body = "R1: A => B [X => Y]\nR2: B => C\nR3: C => D\nS1: E => F\nE -o R1\nD -| R1\n";
+    let gap = |extra: &str| -> f64 {
+        let s = svg(&format!("{body}{extra}"));
+        (text_at(&s, "Y", 0).1 - text_at(&s, "X", 0).1).abs()
+    };
+    assert!(gap("style R1 { spread: 50 }") > gap("") + 40.0);
+    // The two regulation lines end apart: one circle, one bar, well separated.
+    let s = svg(&format!("{body}style R1 {{ spread: 50 }}\nstyle regulations {{ stroke: teal }}"));
+    // Lines only (marks such as the inhibition bar are drawn thicker).
+    let ends: Vec<(f64, f64)> = s.lines()
+        .filter(|l| l.contains("<path") && l.contains("teal") && l.contains("stroke-width=\"1.4\""))
+        .map(|l| {
+            let nums: Vec<f64> = l.split('"').nth(1).unwrap().replace(['M', 'L', 'C'], " ")
+                .split_whitespace().map(|v| v.parse().unwrap()).collect();
+            (nums[nums.len() - 2], nums[nums.len() - 1])
+        })
+        .collect();
+    assert_eq!(ends.len(), 2, "{ends:?}");
+    let apart = ((ends[0].0 - ends[1].0).powi(2) + (ends[0].1 - ends[1].1).powi(2)).sqrt();
+    assert!(apart > 20.0, "{ends:?}");
+    assert!(errors(&format!("{body}style A {{ spread: 40 }}")).contains("'spread' applies to reactions"));
+    assert!(errors(&format!("{body}style R1 {{ spread: -3 }}")).contains("'spread' must be a distance"));
+}

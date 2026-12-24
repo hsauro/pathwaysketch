@@ -35,4 +35,6 @@ pathway RasERK
   ERKp is "ERK-P"
   ERKpp is "ERK-PP"
   style species { fill: #DCEBFA }
+  // GEF has cofactors and two regulators: spread the cofactors to make room.
+  style GEF { spread: 48 }
 end

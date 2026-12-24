@@ -855,6 +855,7 @@ lines \\
 also \texttt{direct} & reactions, regulations \\
 \texttt{via} & \texttt{left}, \texttt{right}, \texttt{above},
 \texttt{below} & regulations \\
+\texttt{spread} & a distance in pixels (default 24) & reactions \\
 \end{longtable}
 
 \begin{itemize}
@@ -869,6 +870,13 @@ also \texttt{direct} & reactions, regulations \\
 \item
   A reaction\textquotesingle s color and width also apply to the
   regulation lines that end at it.
+\item
+  \texttt{spread} moves a reaction\textquotesingle s cofactors further
+  from its middle. Use it when a reaction has cofactors and several
+  regulators, so the regulation lines have room: they then end at evenly
+  spaced points between the cofactors. The Ras to ERK example uses
+  \texttt{style\ GEF\ \{\ spread:\ 48\ \}} for its GTP/GDP exchange,
+  which is activated by the receptor and inhibited by ERK feedback.
 \item
   Defaults: species are white rounded boxes with dark outlines;
   cofactors are plain text in a smaller font; lines are dark gray.
@@ -1078,6 +1086,7 @@ pathway Name
   style species { fill: #DCEBFA }  // groups: species, cofactors, reactions, regulations
   style R1 { stroke: firebrick; width: 2; route: straight; arrow: double }
   style n1 { route: straight; via: left }   // one named regulation
+  style R2 { spread: 48 }          // more room between R2's cofactors
 end
 \end{verbatim}
 

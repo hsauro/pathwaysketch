@@ -130,6 +130,8 @@ pub struct Style {
     pub double_arrow: Option<bool>,
     pub route: Option<Route>,
     pub via: Option<Side>,
+    /// How far a reaction's cofactors sit from its middle, in pixels.
+    pub spread: Option<f64>,
 }
 
 impl Style {
@@ -143,6 +145,7 @@ impl Style {
             double_arrow: self.double_arrow.or(base.double_arrow),
             route: self.route.or(base.route),
             via: self.via.or(base.via),
+            spread: self.spread.or(base.spread),
         }
     }
 }
@@ -318,6 +321,10 @@ impl Builder {
                     };
                     (st.route.is_some(), "straight, curved or direct")
                 }
+                "spread" => {
+                    st.spread = positive(&p.value);
+                    (st.spread.is_some(), "a distance greater than zero, in pixels (24 by default)")
+                }
                 "via" => {
                     st.via = match word {
                         "left" => Some(Side::Left),
@@ -330,7 +337,7 @@ impl Builder {
                 }
                 other => {
                     let msg =
-                        format!("unknown property '{other}' (use fill, stroke, width, shape, font, arrow, route or via)");
+                        format!("unknown property '{other}' (use fill, stroke, width, shape, font, arrow, route, via or spread)");
                     self.err(p.key.pos, msg);
                     continue;
                 }
@@ -511,6 +518,11 @@ impl Model {
                         if st.via.is_some() {
                             b.err(target.pos, "'via' applies to regulations: name one (n: A -o R) or use 'regulations'");
                         }
+                    }
+                    let for_reactions = matches!(item, Some(Item::Reaction(_)))
+                        || (item.is_none() && target.text == "reactions");
+                    if st.spread.is_some() && !for_reactions {
+                        b.err(target.pos, "'spread' applies to reactions: it sets how far their cofactors sit from the middle");
                     }
                     let styles = &mut b.m.styles;
                     let slot = match (target.text.as_str(), item) {

@@ -158,6 +158,7 @@ Style properties:
 | `arrow` | `single`, `double` | reactions |
 | `route` | `straight`, `curved`; `direct` for regulations | reactions, regulations |
 | `via` | `left`, `right`, `above`, `below` | regulations |
+| `spread` | distance of the cofactors from the middle, in pixels (24) | reactions |
 
 A style for one name wins over a style for a whole group. A regulation can be
 named (`w1: Wee1 -o Inh`) and then styled on its own, for example
