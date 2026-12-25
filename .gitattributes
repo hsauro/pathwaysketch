@@ -1,0 +1,6 @@
+# Keep Unix line endings in every checkout, on every system: the tests compare
+# generated figures (docs/img, examples) with stored files byte for byte.
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.wasm binary
