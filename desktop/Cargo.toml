@@ -10,6 +10,7 @@ name = "pathwaysketch-desktop"
 path = "src/main.rs"
 
 [dependencies]
-eframe = "0.38.1"
+# persistence: remember the window position and size, and the pane widths.
+eframe = { version = "0.38.1", features = ["persistence"] }
 pathwaysketch = { path = ".." }
 rfd = "0.18.0"

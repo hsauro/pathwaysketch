@@ -17,8 +17,12 @@ const REDRAW_AFTER: Duration = Duration::from_millis(250);
 
 fn main() -> eframe::Result {
     let file = std::env::args_os().nth(1).map(PathBuf::from);
+    // The window's position and size are remembered between runs (eframe saves
+    // them in the user's settings folder under "PathwaySketch"); the size below is
+    // only for the first run.
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default().with_inner_size([1280.0, 800.0]).with_title("PathwaySketch"),
+        persist_window: true,
         ..Default::default()
     };
     eframe::run_native("PathwaySketch", options, Box::new(move |cc| Ok(Box::new(App::new(cc, file)))))
