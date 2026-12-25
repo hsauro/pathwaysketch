@@ -7,6 +7,9 @@ A small text language for drawing biochemical pathways. One script gives a figur
 
 **Try it in your browser, nothing to install: https://hsauro.github.io/pathwaysketch/**
 
+**Download** the desktop app and command-line program for Windows, macOS or Linux
+from the [releases page](https://github.com/hsauro/pathwaysketch/releases/latest).
+
 **Antimony:** a PathwaySketch script is Antimony's reaction notation plus drawing
 commands. Antimony cannot read a script directly, but PathwaySketch converts both
 ways: it exports a script to a valid Antimony model (`-o model.ant`), and it reads
@@ -73,7 +76,10 @@ complete document that compiles on its own).
 
 ## Desktop app
 
-The editor is also a desktop application with its own window (no browser):
+The editor is also a desktop application with its own window (no browser).
+Ready-made programs for Windows, macOS and Linux are on the
+[releases page](https://github.com/hsauro/pathwaysketch/releases/latest); to build it
+yourself:
 
 ```
 cargo build -p pathwaysketch-desktop --release
