@@ -768,6 +768,51 @@ More signaling examples are in the \texttt{examples} folder and in the
 editor\textquotesingle s Examples menu: Ras to ERK, an ultrasensitive
 switch, the mitotic trigger, and cAMP with PKA.
 
+\paragraph{Enzyme mechanisms written step by
+step}\label{enzyme-mechanisms-written-step-by-step}
+
+Many kinetic models, especially mass-action models from BioModels, write
+each enzyme step through its complex: binding
+\texttt{S\ +\ E\ -\textgreater{}\ ES}, catalysis
+\texttt{ES\ =\textgreater{}\ E\ +\ P}, and sometimes a separate
+unbinding step \texttt{ES\ =\textgreater{}\ E\ +\ S}. The drawing
+statement \texttt{collapse\ complexes} draws each such mechanism the way
+textbooks do: one reaction \texttt{S\ =\textgreater{}\ P}, catalysed by
+E, without the complex.
+
+\begin{verbatim}
+pathway Mechanisms
+  collapse complexes
+  bind1: X + Kin -> XKin
+  cat1:  XKin => Kin + Xp
+  bind2: Xp + Pase -> XpPase
+  cat2:  XpPase => Pase + X
+  style species { fill: #DCEBFA }
+end
+\end{verbatim}
+
+\begin{center}\begin{adjustbox}{max width=\linewidth}\input{img/collapse.tikz}\end{adjustbox}\end{center}
+
+\begin{itemize}
+\tightlist
+\item
+  Only the drawing changes: the model and its Antimony export keep every
+  step and rate law. The collapsed reaction is named and styled as the
+  catalysis step.
+\item
+  A complex is only collapsed if it takes part in nothing but its own
+  steps, and is not positioned or styled. Otherwise its mechanism is
+  drawn as written.
+\item
+  When an Antimony model contains such mechanisms, the import adds
+  \texttt{collapse\ complexes} for you; delete the line to draw every
+  step.
+\item
+  Models built from genuine multi-protein complexes, such as scaffold
+  assembly models, stay dense: those complexes are real species, so they
+  are kept.
+\end{itemize}
+
 A pair of opposite reactions inside a metabolic pathway, such as PFK and
 FBPase between F6P and F16BP, is also drawn as two arcs, but stays in
 the flow of the pathway.
@@ -1092,6 +1137,7 @@ pathway Name
 
   // drawing (not exported)
   direction down                   // up, left, right
+  collapse complexes               // E + S -> ES -> E + P drawn as S => P catalysed by E
   align row: B, C                  // or column
   place I left of R1               // right of, above, below; by N; at (x, y)
   cycle K clockwise: A, D, X       // counterclockwise
@@ -1114,8 +1160,8 @@ The formal grammar is in the \href{../README.md\#grammar}{README}.
   A species belongs to one compartment; write transport with two
   species.
 \item
-  Signaling networks written as explicit binding steps (enzyme complexes
-  formed and broken) can come out tangled.
+  Models built from many genuine multi-protein complexes (such as
+  scaffold assembly models) still come out dense.
 \item
   Drawing is limited to 500 reactions.
 \end{itemize}

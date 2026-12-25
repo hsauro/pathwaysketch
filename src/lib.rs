@@ -5,6 +5,7 @@
 
 pub mod antimony;
 pub mod api;
+pub mod collapse;
 pub mod from_antimony;
 pub mod ast;
 pub mod editor;

@@ -656,3 +656,58 @@ fn spread_widens_cofactor_arcs_and_leaves_regulation_alone() {
     assert!(errors(&format!("{body}style A {{ spread: 40 }}")).contains("'spread' applies to reactions"));
     assert!(errors(&format!("{body}style R1 {{ spread: -3 }}")).contains("'spread' must be a distance"));
 }
+
+mod collapse {
+    use pathwaysketch::{antimony_to_script, compile, to_antimony, to_svg};
+
+    const MECHANISMS: &str = "pathway M
+  b1: S + E -> ES
+  c1: ES => E + P
+  b2: P + F -> FP
+  u2: FP => F + P
+  c2: FP => F + S
+  X -| c1
+end
+";
+
+    #[test]
+    fn mechanisms_are_found_with_or_without_an_unbinding_step() {
+        let m = compile(MECHANISMS).unwrap();
+        let found = pathwaysketch::collapse::find(&m);
+        assert_eq!(found.len(), 2, "{found:?}");
+        let id = |i: usize| m.species[i].id.as_str();
+        assert_eq!((id(found[0].enzyme), id(found[0].substrate), id(found[0].product)), ("E", "S", "P"));
+        assert!(found[1].unbinding.is_some() && id(found[1].complex) == "FP");
+    }
+
+    #[test]
+    fn collapsing_changes_the_drawing_only() {
+        let collapsed = MECHANISMS.replace("pathway M\n", "pathway M\n  collapse complexes\n");
+        // The model is the same.
+        assert_eq!(to_antimony(MECHANISMS).unwrap(), to_antimony(&collapsed).unwrap());
+        // The drawing has no complexes, a cycle S <-> P, and both enzymes.
+        let (svg, _) = to_svg(&collapsed).unwrap();
+        assert!(!svg.contains(">ES</text>") && !svg.contains(">FP</text>"), "{svg}");
+        for t in ["S", "P", "E", "F", "X"] {
+            assert!(svg.contains(&format!(">{t}</text>")), "{t} missing");
+        }
+        let (plain, _) = to_svg(MECHANISMS).unwrap();
+        assert!(plain.contains(">ES</text>"));
+    }
+
+    #[test]
+    fn a_complex_used_elsewhere_is_left_alone() {
+        let s = MECHANISMS.replace("end\n", "  ES -o b2\nend\n");
+        let m = compile(&s).unwrap();
+        assert!(pathwaysketch::collapse::find(&m).iter().all(|k| m.species[k.complex].id != "ES"));
+    }
+
+    #[test]
+    fn the_importer_asks_for_collapsing_when_it_finds_mechanisms() {
+        let ant = "model m\n b1: S + E -> ES; k1*S*E - k2*ES;\n c1: ES => E + P; k3*ES;\nend\n";
+        let script = antimony_to_script(ant, &Default::default()).unwrap();
+        assert!(script.contains("  collapse complexes\n"), "{script}");
+        let plain = antimony_to_script("model m\n J: A => B; k*A;\nend\n", &Default::default()).unwrap();
+        assert!(!plain.contains("collapse"));
+    }
+}

@@ -529,6 +529,37 @@ end
 More signaling examples are in the `examples` folder and in the editor's Examples
 menu: Ras to ERK, an ultrasensitive switch, the mitotic trigger, and cAMP with PKA.
 
+#### Enzyme mechanisms written step by step
+
+Many kinetic models, especially mass-action models from BioModels, write each
+enzyme step through its complex: binding `S + E -> ES`, catalysis `ES => E + P`,
+and sometimes a separate unbinding step `ES => E + S`. The drawing statement
+`collapse complexes` draws each such mechanism the way textbooks do: one reaction
+`S => P`, catalysed by E, without the complex.
+
+<!-- figure: collapse -->
+```
+pathway Mechanisms
+  collapse complexes
+  bind1: X + Kin -> XKin
+  cat1:  XKin => Kin + Xp
+  bind2: Xp + Pase -> XpPase
+  cat2:  XpPase => Pase + X
+  style species { fill: #DCEBFA }
+end
+```
+
+![Enzyme mechanisms drawn as catalysed reactions](img/collapse.svg)
+
+- Only the drawing changes: the model and its Antimony export keep every step and
+  rate law. The collapsed reaction is named and styled as the catalysis step.
+- A complex is only collapsed if it takes part in nothing but its own steps, and is
+  not positioned or styled. Otherwise its mechanism is drawn as written.
+- When an Antimony model contains such mechanisms, the import adds
+  `collapse complexes` for you; delete the line to draw every step.
+- Models built from genuine multi-protein complexes, such as scaffold assembly
+  models, stay dense: those complexes are real species, so they are kept.
+
 A pair of opposite reactions inside a metabolic pathway, such as PFK and FBPase
 between F6P and F16BP, is also drawn as two arcs, but stays in the flow of the
 pathway.
@@ -774,6 +805,7 @@ pathway Name
 
   // drawing (not exported)
   direction down                   // up, left, right
+  collapse complexes               // E + S -> ES -> E + P drawn as S => P catalysed by E
   align row: B, C                  // or column
   place I left of R1               // right of, above, below; by N; at (x, y)
   cycle K clockwise: A, D, X       // counterclockwise
@@ -790,6 +822,6 @@ The formal grammar is in the [README](../README.md#grammar).
 
 - One copy of a repeated cofactor cannot be moved or styled on its own.
 - A species belongs to one compartment; write transport with two species.
-- Signaling networks written as explicit binding steps (enzyme complexes formed
-  and broken) can come out tangled.
+- Models built from many genuine multi-protein complexes (such as scaffold
+  assembly models) still come out dense.
 - Drawing is limited to 500 reactions.

@@ -178,6 +178,8 @@ pub struct Model {
     pub aligns: Vec<Align>,
     pub cycles: Vec<Cycle>,
     pub styles: Styles,
+    /// Draw enzyme mechanisms (E + S -> C -> E + P) as catalysed reactions.
+    pub collapse_complexes: bool,
 }
 
 struct Builder {
@@ -428,6 +430,7 @@ impl Model {
             match s {
                 Stmt::Reaction(_) | Stmt::Regulation { .. } => {}
                 Stmt::Function { text } => b.m.functions.push(text.clone()),
+                Stmt::CollapseComplexes { .. } => b.m.collapse_complexes = true,
                 Stmt::Label { name, text } => {
                     if !labeled.insert(name.text.clone()) {
                         b.err(name.pos, format!("'{}' already has a label", name.text));

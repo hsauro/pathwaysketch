@@ -301,6 +301,13 @@ impl Line {
                 Ok(Stmt::Cycle { name, clockwise: !ccw, members })
             }
             "style" => self.style(),
+            "collapse" => {
+                if self.accept_word("complexes") {
+                    Ok(Stmt::CollapseComplexes { pos: kw.pos })
+                } else {
+                    self.expected("'complexes'")
+                }
+            }
             "pathway" => Err(Diag::new(kw.pos, "only one pathway is allowed per file")),
             _ => Err(Diag::new(
                 kw.pos,

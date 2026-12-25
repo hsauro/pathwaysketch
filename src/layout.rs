@@ -1602,6 +1602,14 @@ fn draw_labels(
 }
 
 pub fn layout(m: &Model) -> Result<Output, Vec<Diag>> {
+    if m.collapse_complexes {
+        let drawn = crate::collapse::apply(m);
+        return layout_model(&drawn);
+    }
+    layout_model(m)
+}
+
+fn layout_model(m: &Model) -> Result<Output, Vec<Diag>> {
     let flow = Flow::new(m.direction);
     let ns = m.species.len();
 

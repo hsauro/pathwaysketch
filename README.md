@@ -152,7 +152,7 @@ file        = "pathway" ID NL { [ statement ] NL } "end" [ NL ]
 
 statement   = reaction | regulation | label | compartment | assignment   // model
             | function
-            | direction | place | align | cycle | style                  // drawing
+            | direction | place | align | cycle | style | collapse       // drawing
 
 // ---- Model: exported to Antimony ----
 reaction    = ID ":" side arrow side [ cofactors ] [ ";" [ rate ] ]
@@ -171,6 +171,7 @@ function    = "function" text NL { text NL } "end"
 
 // ---- Drawing: dropped on export ----
 direction   = "direction" ( "down" | "up" | "left" | "right" )
+collapse    = "collapse" "complexes"     // draw E + S -> ES -> E + P as S => P, catalysed by E
 place       = "place" ID ( relation ID [ "by" NUMBER ]
                          | "at" "(" NUMBER "," NUMBER ")" )
 relation    = "left" "of" | "right" "of" | "above" | "below"
@@ -252,8 +253,9 @@ style regulations { route: curved }     // all regulation lines
 - Text widths are estimated for Helvetica/Arial. In a `.tikz` picture with another
   font, labels can be slightly wider or narrower than their boxes.
 - Drawing is limited to 500 reactions (300 take about a second to lay out).
-- Signaling networks written as explicit binding steps (enzyme complexes formed and
-  broken, as in many mass-action models) still come out tangled.
+- Models built from many genuine multi-protein complexes (such as scaffold
+  assembly models) still come out dense. Enzyme mechanisms written step by step
+  (E + S -> ES -> E + P) are fine with `collapse complexes`.
 
 ## Code
 

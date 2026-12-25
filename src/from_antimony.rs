@@ -756,6 +756,19 @@ pub fn translate(src: &str, opts: &Options) -> Result<String, Vec<Diag>> {
     }
     o.insert_str(header_at, &header);
 
+    // Enzyme mechanisms written step by step (E + S -> ES -> E + P) are drawn as
+    // one catalysed reaction each. This only changes the drawing.
+    if let Ok(model) = crate::compile(&o) {
+        let n = crate::collapse::find(&model).len();
+        if n > 0 {
+            let at = o.find(&format!("pathway {name}\n")).map(|i| i + format!("pathway {name}\n").len()).unwrap_or(0);
+            let line = format!(
+                "  // {n} enzyme mechanisms (E + S -> ES -> E + P) are drawn as catalysed reactions,\n  // without their complexes. Delete the next line to draw every step.\n  collapse complexes\n\n"
+            );
+            o.insert_str(at, &line);
+        }
+    }
+
     // The script must be valid; report the first problem as an import error.
     if let Err(errs) = crate::compile(&o) {
         let lines: Vec<&str> = o.lines().collect();

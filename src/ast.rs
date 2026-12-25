@@ -90,6 +90,8 @@ pub enum Stmt {
     Style { target: Name, props: Vec<Property> },
     /// An Antimony function definition, kept as written for export.
     Function { text: String },
+    /// `collapse complexes`: draw enzyme mechanisms as catalysed reactions.
+    CollapseComplexes { pos: Pos },
 }
 
 #[derive(Debug, Clone, PartialEq)]
